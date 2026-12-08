@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#F6F5F2">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="app/apple-touch-icon.png">
+<title>Cutless: turn any video into captioned shorts</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#F6F5F2; --card:#FFFFFF; --line:#E4E2DC; --text:#18181B; --muted:#5E5E66; --accent:#FF5A4E; --on-accent:#18181B; --second:#ECEAE5; --soft:#FFE9E7; --soft-text:#B8261C; --ok:#1F8F5A; color-scheme:light; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141416; --card:#1E1E22; --line:#33333B; --text:#F2F2F5; --muted:#A3A3AE; --accent:#FF6B5F; --second:#2B2B31; --soft:#3A2422; --soft-text:#FF9A90; --ok:#3ECF8E; color-scheme:dark; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.5 "Plus Jakarta Sans", -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width:1040px; margin:0 auto; padding:0 20px; }
+  nav { display:flex; align-items:center; gap:10px; padding:18px 0; }
+  nav img { width:34px; height:34px; border-radius:9px; }
+  nav b { font-size:19px; }
+  .hero { display:grid; grid-template-columns: 1.1fr .9fr; gap:40px; align-items:center; padding:40px 0 30px; }
+  h1 { font-size:clamp(34px, 5vw, 54px); line-height:1.05; margin:0 0 16px; letter-spacing:-.02em; }
+  h1 span { color:var(--soft-text); }
+  .lead { color:var(--muted); font-size:19px; margin:0 0 26px; }
+  .btns { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { border-radius:999px !important; display:inline-flex; flex-direction:column; text-decoration:none; padding:14px 22px; border-radius:14px; font-weight:700; font-size:17px; }
+  .btn small { font-weight:500; font-size:13px; opacity:.8; }
+  .btn.main { background:var(--accent); color:var(--on-accent); }
+  .btn.alt { background:var(--second); color:var(--text); }
+  .shots { position:relative; height:420px; }
+  .shots img { position:absolute; border-radius:14px; box-shadow:0 20px 50px rgba(24,24,27,.18); border:1px solid var(--line); }
+  .shots .d { width:100%; top:20px; left:0; }
+  .shots .p { width:38%; right:-10px; top:120px; }
+  .features { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; padding:30px 0; }
+  .f { background:var(--card); border-radius:16px; padding:20px; border:1px solid var(--line); }
+  .f h3 { margin:0 0 6px; font-size:18px; }
+  .f p { margin:0; color:var(--muted); font-size:15px; }
+  .pricing { padding:20px 0 10px; } .pricing > h2 { margin:0 0 4px; } .pricing > p { color:var(--muted); margin:0 0 18px; }
+  .plans { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .plan { background:var(--card); border-radius:18px; padding:24px; display:flex; flex-direction:column; border:2px solid var(--line); }
+  .plan.pro { border-color:var(--accent); }
+  .plan h3 { margin:0; font-size:20px; } .price { font-size:34px; font-weight:800; margin:8px 0 0; } .price small { font-size:16px; color:var(--muted); font-weight:500; }
+  .save { color:var(--ok); font-size:14px; font-weight:700; min-height:21px; }
+  .plan ul { color:var(--muted); padding-left:20px; margin:14px 0 20px; flex:1; } .plan li { margin:5px 0; } .plan li b { color:var(--text); font-weight:600; }
+  .toggle { display:inline-flex; background:var(--second); border-radius:10px; padding:3px; margin-top:10px; align-self:flex-start; }
+  .toggle button { background:none; border:0; color:var(--muted); font:inherit; font-size:14px; font-weight:700; padding:6px 12px; border-radius:8px; cursor:pointer; }
+  .toggle button.on { background:var(--accent); color:var(--on-accent); }
+  .btn.off { opacity:.55; pointer-events:none; }
+  @media (max-width:760px) { .plans { grid-template-columns:1fr; } }
+  .steps { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:26px; margin:20px 0 40px; }
+  .steps h2 { margin:0 0 14px; }
+  .steps ol { margin:0; padding-left:22px; color:var(--muted); }
+  .steps li { margin:8px 0; } .steps li b { color:var(--text); }
+  footer { color:var(--muted); font-size:13px; padding:30px 0 50px; border-top:1px solid var(--line); }
+  .small-link { display:inline-block; margin-top:14px; color:var(--muted); font-size:15px; }
+  .small-link a { color:var(--soft-text); font-weight:600; }
+  .block { padding:30px 0; } .block > h2 { margin:0 0 6px; font-size:30px; letter-spacing:-.01em; } .block > p { color:var(--muted); margin:0 0 20px; max-width:640px; }
+  .feat { display:grid; grid-template-columns:minmax(0,1.5fr) minmax(0,1fr); gap:36px; align-items:center; margin:34px 0; }
+  .feat:nth-of-type(even) .clip { order:2; }
+  .clip { border-radius:14px; overflow:hidden; border:1px solid var(--line); box-shadow:0 18px 44px rgba(24,24,27,.14); background:var(--card); }
+  .clip video { width:100%; display:block; aspect-ratio:auto; }
+  .feat .tag { color:var(--soft-text); font-weight:700; font-size:14px; margin-bottom:4px; }
+  .feat h3 { margin:0 0 8px; font-size:24px; letter-spacing:-.01em; }
+  .feat p { margin:0; color:var(--muted); }
+  .after { color:var(--muted); font-size:18px; }
+  .notai { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  .center { text-align:center; padding:40px 0 20px; } .center h2 { margin:0 0 16px; font-size:30px; }
+  @media (max-width: 820px) { .feat { grid-template-columns:1fr; gap:14px; margin:26px 0; } .feat:nth-of-type(even) .clip { order:0; } .notai { grid-template-columns:1fr; } }
+  @media (max-width: 820px) { .hero { grid-template-columns:1fr; } .shots { height:300px; } .features { grid-template-columns:1fr; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><img src="app/icon-192.png" alt=""><b>Cutless</b></nav>
+
+  <section class="hero">
+    <div>
+      <h1>Turn any video into <span>shorts</span> people watch.</h1>
+      <p class="lead">Drop in a stream, podcast, vlog or tutorial. Cutless finds the best moments and makes tall videos with word-by-word captions for TikTok, Shorts and Reels. It's a real editor, so you stay in charge of every cut.</p>
+      <div class="btns">
+        <a class="btn main" id="dl" href="#">Download Cutless free<small id="dl_note">Windows 10 or 11 · 64-bit</small></a>
+      </div>
+      <div class="small-link">On your phone? <a href="app/">Open the phone app</a></div>
+    </div>
+    <div class="shots">
+      <img class="d" src="desktop-screenshot.jpg" alt="Cutless on Windows">
+      <img class="p" src="phone-screenshot.jpg" alt="Cutless on a phone">
+    </div>
+  </section>
+
+  <section class="block" id="demo">
+    <h2>See how it works</h2>
+    <p>This is the real app. From a long video to a short you can post, in about a minute.</p>
+    <div class="feat">
+      <div class="clip"><video src="media/app/shape.mp4" poster="media/app/shape.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pick your video and its shape"></video></div>
+      <div><div class="tag">Step 1</div><h3>Pick your video and its shape</h3><p>Drop in a stream, podcast or vlog. Choose tall for TikTok, Shorts and Reels, or square and portrait for feed posts. The preview changes right away.</p></div>
+    </div>
+    <div class="feat">
+      <div class="clip"><video src="media/app/moments.mp4" poster="media/app/moments.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Let it find the best moments"></video></div>
+      <div><div class="tag">Step 2</div><h3>Let it find the best moments</h3><p>Cutless listens and watches for the exciting parts and lines them up as clips, with stars on the best ones. Keep the ones you like, or pick parts yourself.</p></div>
+    </div>
+    <div class="feat">
+      <div class="clip"><video src="media/app/looks.mp4" poster="media/app/looks.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Pick a look for your words"></video></div>
+      <div><div class="tag">Step 3</div><h3>Pick a look for your words</h3><p>Bold yellow, bouncy, one big word at a time, or calm and clean. Click a look and see it on your own video. Save the ones you like as your own styles.</p></div>
+    </div>
+    <div class="feat">
+      <div class="clip"><video src="media/app/camera.mp4" poster="media/app/camera.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Put your camera on it"></video></div>
+      <div><div class="tag">Add your face</div><h3>Put your camera on it</h3><p>Turn on your camera and choose stacked with the video or a small box in the corner. It lines up with the video for you.</p></div>
+    </div>
+    <div class="feat">
+      <div class="clip"><video src="media/app/words.mp4" poster="media/app/words.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Fix any word in one click"></video></div>
+      <div><div class="tag">Step 4</div><h3>Fix any word in one click</h3><p>The words come from what's said. If one comes out wrong, click it on the preview, type the fix, and it's fixed everywhere it shows up.</p></div>
+    </div>
+    <p class="after">Then press <b>Make video</b>. It's saved on your PC, ready to post.</p>
+  </section>
+
+  <section class="block">
+    <h2>A real editor, not AI guessing</h2>
+    <p>Some tools chop your video up for you and hope for the best. Cutless helps you find good moments, then lets you decide.</p>
+    <div class="notai">
+      <div class="f"><h3>You pick the cuts</h3><p>See every moment it found, keep the ones you like and change where they start and stop.</p></div>
+      <div class="f"><h3>Your video stays yours</h3><p>Everything runs on your own PC. Nothing gets uploaded, and there's no waiting in line.</p></div>
+      <div class="f"><h3>See it before you make it</h3><p>The preview shows your captions, camera and title exactly how the final video will look.</p></div>
+    </div>
+  </section>
+
+  <section class="pricing" id="pricing">
+    <h2>Free or Pro</h2>
+    <p>Free has everything in the Simple editor, with no limits. Pro lets you make videos from the Advanced editor, where every setting is yours to change.</p>
+    <div class="plans">
+      <div class="plan">
+        <h3>Free</h3>
+        <div class="price">$0</div>
+        <div class="save"></div>
+        <ul>
+          <li><b>Find the best moments</b> in long videos</li>
+          <li><b>Every ready-made look</b>, plus your own saved styles</li>
+          <li><b>Word-by-word captions</b> you can fix before making the video</li>
+          <li>Tall, square and portrait shapes</li>
+          <li>Your camera stacked or in a corner</li>
+          <li>Titles, hashtag ideas and the phone app</li>
+          <li><b>Make as many videos as you want</b>, no watermark</li>
+        </ul>
+        <a class="btn alt" href="#" onclick="this.href = document.getElementById('dl').href">Download free</a>
+      </div>
+      <div class="plan pro">
+        <h3>Pro</h3>
+        <div class="price" id="pro_price">$5.99 <small>/ month</small></div>
+        <div class="save" id="pro_save"></div>
+        <div class="toggle"><button data-p="month" class="on">Monthly</button><button data-p="year">Yearly</button></div>
+        <ul>
+          <li>Everything in Free, plus:</li>
+          <li><b>Make videos from the Advanced editor</b>, with every setting</li>
+          <li><b>Two versions at once</b>, like a tall one and a square one</li>
+          <li>Cut out quiet parts, zoom in on big moments, sound effects and emoji</li>
+          <li>Join parts together with transitions</li>
+          <li>All caption styles and animations</li>
+          <li>One key works on your PC and your phone</li>
+        </ul>
+        <p style="color:var(--muted);font-size:14px;margin:-8px 0 16px">You can try the Advanced editor for free. The preview just shows a small Pro mark.</p>
+        <a class="btn main off" id="buy" href="#">Coming soon<small>Pro goes on sale soon</small></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="steps">
+    <h2>Get started</h2>
+    <ol>
+      <li><b>Download and run the installer</b> on your Windows PC. Everything it needs is included.
+        If Windows shows a blue <b>"Windows protected your PC"</b> box, see <a href="#install-help" style="color:var(--accent)">Installing on Windows</a> below.</li>
+      <li><b>Open Cutless</b>, pick a video, and press Make video. The first time, it downloads what it needs for captions. After that, Cutless updates itself when a new version is out.</li>
+      <li><b>On your phone:</b> in Cutless on your PC, click <b>📱 Phone</b> and point your phone camera at the QR code. That's it, your phone is paired.</li>
+      <li><b>iPhone:</b> tap Share, then <b>Add to Home Screen</b> to keep Cutless as an app. <b>Android:</b> tap Install when asked.</li>
+    </ol>
+  </section>
+
+  <section class="steps" id="install-help">
+    <h2>Installing on Windows</h2>
+    <p style="color:var(--muted);margin-top:0">Cutless is a new app from a small creator, so Windows doesn't know it yet and may show a warning the first time. That's normal for new apps. Here's how to get past it:</p>
+    <ol>
+      <li><b>Browser says the file "isn't commonly downloaded":</b> click the <b>⋯</b> next to the download, choose <b>Keep</b>, then <b>Show more</b> → <b>Keep anyway</b>.</li>
+      <li><b>Blue "Windows protected your PC" box:</b> click <b>More info</b>, then <b>Run anyway</b>.</li>
+      <li><b>Installer opens:</b> click <b>Next</b> until it's done. It installs just for you, so it doesn't ask for an admin password.</li>
+      <li><b>Antivirus asks about it:</b> choose <b>Allow</b>. You only need to do this once.</li>
+    </ol>
+    <p style="color:var(--muted);margin-bottom:0">Only download Cutless from this website. Copies from anywhere else could be changed.</p>
+  </section>
+
+  <section class="center">
+    <h2>Ready to make your first short?</h2>
+    <a class="btn main" href="#" onclick="this.href = document.getElementById('dl').href">Download Cutless free<small>Windows 10 or 11 · 64-bit</small></a>
+  </section>
+
+  <footer>
+    Cutless is free to use, with an optional Pro plan. Speech recognition by Whisper (faster-whisper). Video by FFmpeg. Phone link by Cloudflare quick tunnels.
+    <span id="src"></span>
+  </footer>
+</div>
+<script>
+  // Works on any GitHub Pages address: https://OWNER.github.io/REPO/
+  const owner = location.hostname.split(".")[0];
+  const repo = location.pathname.split("/").filter(Boolean)[0] || "";
+  if (location.hostname.endsWith("github.io")) {
+    const gh = `https://github.com/${owner}/${repo}`;
+    document.getElementById("dl").href = `${gh}/releases/latest/download/CutlessSetup.exe`;
+    document.getElementById("src").innerHTML = ` · <a style="color:inherit" href="${gh}">Source code</a>`;
+  }
+  // pricing toggle. Set BUY_URL when Paddle is ready (blank = "Coming soon").
+  const BUY_URL = "";
+  let plan = "month";
+  const PRICES = { month: ['$5.99 <small>/ month</small>', ""], year: ['$57 <small>/ year</small>', "Save 20% (about $4.75 a month)"] };
+  function showPlan() {
+    document.getElementById("pro_price").innerHTML = PRICES[plan][0];
+    document.getElementById("pro_save").textContent = PRICES[plan][1];
+    document.querySelectorAll(".toggle button").forEach((b) => b.classList.toggle("on", b.dataset.p === plan));
+    const buy = document.getElementById("buy");
+    if (BUY_URL) { buy.classList.remove("off"); buy.innerHTML = "Get Pro<small>Sign in with your email, then check out</small>"; buy.href = `${BUY_URL}?plan=${plan}`; }
+  }
+  document.querySelectorAll(".toggle button").forEach((b) => b.addEventListener("click", () => { plan = b.dataset.p; showPlan(); }));
+  showPlan();
+  // On a phone: Cutless runs on Windows, so the main button copies (or shares) this page's link for later on a PC.
+  if (/iPhone|iPad|Android/.test(navigator.userAgent)) {
+    const pc = `${location.origin}${location.pathname}`;
+    document.querySelectorAll("#dl, .center .btn, .plan .btn.alt").forEach((b) => {
+      b.innerHTML = 'Send this to my PC<small>Cutless runs on Windows. Open the link on your PC.</small>';
+      b.removeAttribute("onclick");
+      b.href = "#";
+      b.addEventListener("click", async (e) => {
+        e.preventDefault();
+        try {
+          if (navigator.share) await navigator.share({ title: "Cutless", text: "Download Cutless on my PC", url: pc });
+          else { await navigator.clipboard.writeText(pc); b.querySelector("small").textContent = "Link copied. Paste it somewhere you'll see on your PC."; }
+        } catch (err) { /* closed the share sheet */ }
+      });
+    });
+  }
+</script>
+</body>
+</html>

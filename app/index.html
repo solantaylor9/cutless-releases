@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F6F5F2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
+<script>try { const a = JSON.parse(localStorage.ct_device || "{}").appearance; if (a && a !== "system") document.documentElement.dataset.theme = a; } catch {}</script>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>Cutless</title>
+</head>
+<body>
+<header>
+  <h1>Cutless</h1>
+  <button id="where" class="chip" title="Where videos are made"></button>
+  <button id="pro_btn" class="chip pro-chip">★ Get Pro</button>
+  <button id="gear" class="icon" aria-label="Settings">⚙︎</button>
+  <nav id="jump"><button data-g="files">Files</button><button data-g="look">Look</button><button data-g="captions">Captions</button><button data-g="sound">Sound</button><button data-g="hook">Hook &amp; post</button><button data-g="export">Export</button></nav>
+</header>
+
+<div id="install_bar" class="hint" hidden></div>
+<main>
+  <div class="seg" id="mode">
+    <button data-v="short" class="on">Short</button>
+    <button data-v="reaction">Reaction</button>
+  </div>
+
+  <section class="card">
+    <h2>Files</h2>
+    <label class="file"><span>Video</span><input type="file" id="f_main" accept="video/*"><b id="n_main">Choose video</b></label>
+    <label class="check short-only"><input type="checkbox" id="use_webcam"> Add my webcam (face cam)</label>
+    <button id="rec_react" type="button" class="secondary cam-only small-btn">🎥 Record my reaction now</button>
+    <label class="file cam-only"><span>Webcam recording</span><input type="file" id="f_webcam" accept="video/*"><b id="n_webcam">Choose video</b></label>
+    <div class="row2">
+      <label>Start<input id="start" placeholder="0:00" inputmode="decimal"></label>
+      <label>End<input id="end" placeholder="end" inputmode="decimal"></label>
+    </div>
+    <div id="files_extra"></div>
+    <div id="up_status" class="muted small"></div>
+  </section>
+
+  <section class="card">
+    <div class="row-between"><h2>Preset</h2><button id="save_preset" class="link">Save current as preset</button></div>
+    <select id="preset"><option value="">Choose a preset…</option></select>
+    <div class="preset-actions">
+      <button id="def_preset" class="link" hidden>Make default</button>
+      <button id="share_preset" class="link" hidden>Share</button>
+      <button id="del_preset" class="link danger" hidden>Delete</button>
+      <label class="link">Import<input type="file" id="import_preset" accept=".json,application/json" hidden></label>
+    </div>
+  </section>
+
+  <section class="card preview-card">
+    <div class="row-between"><h2>Preview</h2><button id="refresh" class="link">Refresh</button></div>
+    <div class="preview"><img id="prev_img" alt=""><canvas id="prev_canvas"></canvas><p id="prev_msg" class="muted">Pick a video to see a preview</p></div>
+  </section>
+
+  <div id="controls"></div>
+
+  <div class="spacer"></div>
+</main>
+
+<footer>
+  <div class="progrow"><div class="progress"><div id="bar"></div></div><b id="pct"></b></div>
+  <div id="status" class="muted small">Ready</div>
+  <div class="makerow"><button id="make" class="primary">Make video</button><button id="cancel" class="secondary" hidden>Cancel</button></div>
+</footer>
+
+<!-- settings sheet -->
+<!-- record reaction sheet -->
+<div class="sheet" id="recsheet" hidden>
+  <div class="sheet-body tall">
+    <div class="row-between"><h2>Record your reaction</h2><button class="icon" id="rs_close">✕</button></div>
+    <p class="muted small">The video plays while your front camera records. Wear headphones so the video's sound doesn't double up in your mic.</p>
+    <div class="rs-stage"><video id="rs_footage" playsinline></video><video id="rs_cam" playsinline muted></video><div id="rs_count"></div></div>
+    <div class="row2">
+      <label>Countdown<select id="rs_countdown"><option value="0">Off</option><option value="3" selected>3 s</option><option value="5">5 s</option></select></label>
+      <label>Camera<select id="rs_facing"><option value="user">Front</option><option value="environment">Back</option></select></label>
+    </div>
+    <p id="rs_status" class="small muted"></p>
+    <button id="rs_go" class="primary">● Start recording</button>
+  </div>
+</div>
+
+<!-- free / pro sheet -->
+<div class="sheet" id="longsheet" hidden>
+  <div class="sheet-body">
+    <h2 id="long_title">Long video</h2>
+    <p id="long_msg" class="small"></p>
+    <button id="long_ok" class="primary">OK</button>
+  </div>
+</div>
+
+<div class="sheet" id="prosheet" hidden>
+  <div class="sheet-body">
+    <div class="row-between"><h2>Cutless Pro</h2><button class="icon" id="pro_close">✕</button></div>
+    <p id="pro_state" class="small muted"></p>
+    <p id="pro_reason" class="pro-reason" hidden></p>
+    <p class="small muted">Free keeps the basics: 9:16 framing, blurred background, word-by-word captions, two caption styles, hook text and webcam layouts. Pro adds:</p>
+    <ul id="pro_list" class="pro-list"></ul>
+    <div id="pro_plans" class="pro-plans">
+      <div class="plan"><b>$5.99 / month</b><small>Cancel any time</small><button id="buy_month" class="primary">Buy</button></div>
+      <div class="plan best"><b>$57 / year</b><small class="ok">Save 20%</small><button id="buy_year" class="primary">Buy</button></div>
+    </div>
+    <p id="pro_soon" class="small muted">Pro isn't on sale yet.</p>
+    <div id="pro_enter">
+      <p class="small muted">Already have Pro? Your phone gets it from your PC: connect this phone to your Pro PC and make your videos through it.</p>
+    </div>
+    <div id="pro_have" hidden>
+      <p class="small muted">Pro is on because this phone is making videos through your Pro PC.</p>
+    </div>
+  </div>
+</div>
+
+<div class="sheet" id="settings" hidden>
+  <div class="sheet-body">
+    <div class="row-between"><h2>Settings</h2><button class="icon close" data-close="settings">✕</button></div>
+    <h3>Where should videos be made?</h3>
+    <div class="seg" id="device">
+      <button data-v="pc">My PC</button>
+      <button data-v="phone">This phone</button>
+    </div>
+    <p class="muted small" id="device_help"></p>
+    <div id="pc_settings">
+      <p class="small" id="pc_state"></p>
+      <button id="scan_qr" class="primary">Scan the QR code on your PC</button>
+      <label>…or type the pairing code shown on your PC<input id="pc_pin" placeholder="XXXX-XXXX-XXXX" autocapitalize="characters" autocorrect="off"></label>
+      <button id="test_pc" class="secondary">Connect</button>
+      <p class="muted small">On your PC: open Cutless and click <b>📱 Phone</b> at the top.</p>
+      <details class="small muted"><summary>Advanced</summary>
+        <label>PC address (filled in automatically)<input id="pc_url" autocapitalize="off" autocorrect="off"></label>
+      </details>
+    </div>
+    <h3>Look</h3>
+    <div class="seg" id="appearance">
+      <button data-v="system">Match phone</button>
+      <button data-v="light">Light</button>
+      <button data-v="dark">Dark</button>
+    </div>
+    <div id="phone_settings">
+      <label class="check"><input type="checkbox" id="phone_gpu" checked> Use the phone's GPU for captions when available (faster)</label>
+      <p class="muted small">The first video downloads the caption model (about 150 MB) once. Keep the app open and the screen on while it renders: it plays the video through once to record it.</p>
+    </div>
+  </div>
+</div>
+
+<!-- QR scanner -->
+<div class="sheet" id="scanner" hidden>
+  <div class="sheet-body tall">
+    <div class="row-between"><h2>Scan the code on your PC</h2><button class="icon close" id="scan_close">✕</button></div>
+    <video id="scan_video" playsinline muted></video>
+    <p class="muted small">Hold your phone so the QR code fills the box.</p>
+  </div>
+</div>
+
+<!-- welcome -->
+<div class="sheet" id="welcome" hidden>
+  <div class="sheet-body">
+    <h2>Welcome to Cutless</h2>
+    <p class="muted">Make vertical shorts with captions. Where should videos be made?</p>
+    <button id="w_pc" class="primary">Pair with my PC (best quality)</button>
+    <p class="muted small">Get the free desktop app at <a href="../" style="color:var(--accent)">Cutless website</a>, open it, click 📱 Phone, and scan the code.</p>
+    <button id="w_phone" class="secondary">Use this phone only</button>
+    <div id="install_hint" class="hint" hidden></div>
+  </div>
+</div>
+
+<div id="toast" hidden></div>
+
+<!-- caption review -->
+<div class="sheet" id="review" hidden>
+  <div class="sheet-body tall">
+    <h2>Check your captions</h2>
+    <div id="review_hook_box" hidden>
+      <label class="small muted">Hook text (top of the video)<input id="review_hook" list="hook_ideas"></label>
+      <datalist id="hook_ideas"></datalist>
+    </div>
+    <p class="muted small">Each line is one caption. Fix wrong words, delete lines you don't want. Keep the [time] at the start of each line.</p>
+    <textarea id="review_text" spellcheck="true"></textarea>
+    <div class="row2">
+      <button id="review_cancel" class="secondary">Cancel</button>
+      <button id="review_ok" class="primary">Looks good</button>
+    </div>
+  </div>
+</div>
+
+<!-- result -->
+<div class="sheet" id="result" hidden>
+  <div class="sheet-body tall">
+    <div class="row-between"><h2>Your video</h2><button class="icon close" data-close="result">✕</button></div>
+    <video id="result_video" controls playsinline></video>
+    <div id="post_box" hidden>
+      <div class="row-between"><b class="small">Post caption</b><button id="copy_post" class="link">Copy</button></div>
+      <textarea id="post_text" rows="3"></textarea>
+      <p id="post_more" class="muted small"></p>
+    </div>
+    <div class="row2">
+      <button id="share" class="primary">Save / Share</button>
+      <a id="download" class="button secondary" download>Download</a>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
