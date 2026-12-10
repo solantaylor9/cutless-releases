@@ -195,9 +195,6 @@ const SECTIONS = [
     { k: "hook_size", label: "Size", t: "range", min: 40, max: 130, step: 1, when: hookOn, adv: true },
     { k: "hook_y", label: "Height on screen", t: "range", min: 80, max: 900, step: 10, when: hookOn, adv: true },
   ], moreWhen: hookOn },
-  { id: "hook", title: "Post text", items: [
-    { k: "game", label: "Topic (for the title and hashtags)", t: "text" },
-  ]},
   { id: "export", title: "Export", items: [
     { k: "campaign", label: "Campaign rules (set up on your PC)", t: "select", pcOnly: true, opts: () => CAMPAIGNS.map((c) => [c, c]) },
     { k: "fps", label: "Frame rate", t: "seg", opts: [[60, "60 fps"], [30, "30 fps"]], adv: true },
@@ -505,23 +502,14 @@ function reviewCaptions(text, hook = null) {
 
 // ------------------------------------------------------------------ result
 let lastResult = null;
-function showResult(blob, name, post) {
+function showResult(blob, name) {
   lastResult = new File([blob], name, { type: blob.type || "video/mp4" });
-  const pb = $("post_box");
-  if (post && post.titles) {
-    pb.hidden = false;
-    $("post_text").value = post.titles[0] + "\n\n" + post.hashtags;
-    $("post_more").textContent = post.titles.length > 1 ? "Other title ideas: " + post.titles.slice(1).join(" · ") : "";
-  } else pb.hidden = true;
   const url = URL.createObjectURL(blob);
   $("result_video").src = url;
   $("download").href = url;
   $("download").download = name;
   $("result").hidden = false;
 }
-$("copy_post").onclick = async () => {
-  try { await navigator.clipboard.writeText($("post_text").value); toast("Copied"); } catch { $("post_text").select(); }
-};
 $("share").onclick = async () => {
   if (!lastResult) return;
   if (navigator.canShare && navigator.canShare({ files: [lastResult] })) {
@@ -559,7 +547,7 @@ async function makeOnPC() {
     } else if (j.state === "done") {
       status("Downloading your video…");
       const blob = await (await api(`/api/jobs/${id}/video`)).blob();
-      showResult(blob, baseName() + ".mp4", j.post_info);
+      showResult(blob, baseName() + ".mp4");
       return;
     } else if (j.state === "error") {
       throw new Error((j.message || "Something went wrong").replace(/^Problem: /, ""));
