@@ -15,63 +15,165 @@
 <title>Cutless</title>
 </head>
 <body>
-<header>
-  <h1>Cutless</h1>
-  <button id="where" class="chip" title="Where videos are made"></button>
-  <button id="pro_btn" class="chip pro-chip">★ Get Pro</button>
-  <button id="gear" class="icon" aria-label="Settings">⚙︎</button>
-  <nav id="jump"><button data-g="files">Files</button><button data-g="look">Look</button><button data-g="captions">Captions</button><button data-g="sound">Sound</button><button data-g="hook">Hook &amp; post</button><button data-g="export">Export</button></nav>
-</header>
-
 <div id="install_bar" class="hint" hidden></div>
-<main>
-  <div class="seg" id="mode">
-    <button data-v="short" class="on">Short</button>
-    <button data-v="reaction">Reaction</button>
+
+<!-- ============================ HOME ============================ -->
+<section class="screen" id="scr_home">
+  <header class="top">
+    <h1 class="brand">Cutless</h1>
+    <button id="where" class="chip" title="Where videos are made"></button>
+    <button id="pro_btn" class="chip pro-chip">★ Get Pro</button>
+    <button id="gear" class="iconbtn" aria-label="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+  </header>
+  <main>
+    <div class="starts">
+      <button class="start hot" data-start="short"><b>New short</b><small>From a clip</small></button>
+      <button class="start" data-start="reaction"><b>Reaction</b><small>Video + your webcam</small></button>
+      <button class="start" data-start="record"><b>Record reaction</b><small>Film yourself watching</small></button>
+      <button class="start" data-start="chop"><b>Chopping Block</b><small>Cut a long stream</small></button>
+    </div>
+
+    <button class="card resume" id="resume" hidden><span><b id="resume_name">Keep editing</b><small id="resume_sub" class="muted"></small></span><span class="go">Open</span></button>
+
+    <div class="row-between sec-head"><h2>Your videos</h2><span class="muted small" id="lib_count"></span></div>
+    <div class="chips" id="lib_filter">
+      <button data-f="all" class="on">All</button><button data-f="short">Shorts</button><button data-f="reaction">Reactions</button><button data-f="part">Parts</button>
+    </div>
+    <div class="lib" id="lib"></div>
+    <p class="muted small empty" id="lib_empty">Videos you make show up here, so you can share them again later. They're kept on this phone only.</p>
+  </main>
+</section>
+
+<!-- ============================ EDITOR ============================ -->
+<section class="screen" id="scr_edit" hidden>
+  <header class="top edit-top">
+    <button class="iconbtn" id="edit_back" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="title"><b id="edit_name">New short</b><small id="edit_sub" class="muted"></small></div>
+    <div class="seg mini" id="ui_mode"><button data-v="simple">Simple</button><button data-v="advanced">Advanced</button></div>
+  </header>
+
+  <div class="stage">
+    <div class="preview"><img id="prev_img" alt=""><canvas id="prev_canvas"></canvas><p id="prev_msg" class="muted">Pick a video to see a preview</p>
+      <button id="refresh" class="iconbtn refresh" aria-label="Refresh preview"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/></svg></button>
+    </div>
+    <div class="trim" id="trim" hidden>
+      <div class="trim-track"><div class="trim-sel" id="trim_sel"></div><div id="trim_parts"></div></div>
+      <input type="range" id="trim_a" min="0" max="100" step="0.1" value="0" aria-label="Start">
+      <input type="range" id="trim_b" min="0" max="100" step="0.1" value="100" aria-label="End">
+      <div class="trim-times small muted"><span id="trim_ta">0:00</span><span id="trim_len"></span><span id="trim_tb"></span></div>
+    </div>
   </div>
 
-  <section class="card">
-    <h2>Files</h2>
-    <label class="file"><span>Video</span><input type="file" id="f_main" accept="video/*"><b id="n_main">Choose video</b></label>
-    <label class="check short-only"><input type="checkbox" id="use_webcam"> Add my webcam (face cam)</label>
-    <button id="rec_react" type="button" class="secondary cam-only small-btn">🎥 Record my reaction now</button>
-    <label class="file cam-only"><span>Webcam recording</span><input type="file" id="f_webcam" accept="video/*"><b id="n_webcam">Choose video</b></label>
+  <nav class="steps" id="steps">
+    <button data-step="files"><i></i>Files</button>
+    <button data-step="look"><i></i>Look</button>
+    <button data-step="captions"><i></i>Captions</button>
+    <button data-step="sound"><i></i>Sound</button>
+    <button data-step="post"><i></i>Post</button>
+  </nav>
+  <nav class="layers" id="layers"></nav>
+
+  <div class="panel" id="panel">
+    <section class="card" data-group="files" data-layer="Clip">
+      <h2 class="step-title">Your clip</h2>
+      <div class="seg" id="mode">
+        <button data-v="short" class="on">Short</button>
+        <button data-v="reaction">Reaction</button>
+      </div>
+      <label class="file"><span>Video</span><input type="file" id="f_main" accept="video/*"><b id="n_main">Choose video</b></label>
+      <label class="check short-only"><input type="checkbox" id="use_webcam"> Add my webcam (face cam)</label>
+      <button id="rec_react" type="button" class="secondary cam-only small-btn">Record my reaction now</button>
+      <label class="file cam-only"><span>Webcam recording</span><input type="file" id="f_webcam" accept="video/*"><b id="n_webcam">Choose video</b></label>
+      <div class="row2">
+        <label>Start<input id="start" placeholder="0:00" inputmode="decimal"></label>
+        <label>End<input id="end" placeholder="end" inputmode="decimal"></label>
+      </div>
+      <div id="files_extra"></div>
+      <div id="up_status" class="muted small"></div>
+    </section>
+
+    <section class="card" data-group="files" data-layer="Presets">
+      <div class="row-between"><h2>Preset</h2><button id="save_preset" class="link">Save current</button></div>
+      <select id="preset"><option value="">Choose a preset…</option></select>
+      <div class="preset-actions">
+        <button id="def_preset" class="link" hidden>Make default</button>
+        <button id="share_preset" class="link" hidden>Share</button>
+        <button id="del_preset" class="link danger" hidden>Delete</button>
+        <label class="link">Import<input type="file" id="import_preset" accept=".json,application/json" hidden></label>
+      </div>
+    </section>
+
+    <div id="controls"></div>
+  </div>
+
+  <footer>
+    <div class="progrow"><div class="progress"><div id="bar"></div></div><b id="pct"></b></div>
+    <div id="status" class="muted small">Ready</div>
+    <div class="makerow">
+      <button id="step_back" class="secondary">Back</button>
+      <button id="step_next" class="primary">Next</button>
+      <button id="make" class="primary">Make video</button>
+      <button id="cancel" class="secondary" hidden>Cancel</button>
+    </div>
+  </footer>
+</section>
+
+<!-- ============================ CHOPPING BLOCK ============================ -->
+<section class="screen" id="scr_chop" hidden>
+  <header class="top edit-top">
+    <button class="iconbtn" id="chop_back" aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="title"><b>Chopping Block</b><small id="chop_sub" class="muted">Pick a long video and mark the good parts</small></div>
+    <label class="chip" id="chop_pick_chip">Pick video<input type="file" id="f_chop" accept="video/*" hidden></label>
+  </header>
+  <main class="chop">
+    <div class="chop-player" id="chop_player">
+      <video id="chop_video" playsinline preload="metadata"></video>
+      <label class="chop-empty" id="chop_empty"><b>Pick a long video</b><small>A stream, a VOD, a podcast. Watch it here, mark the moments you want, and render each one as its own short.</small><span class="primary">Choose video</span><input type="file" id="f_chop2" accept="video/*" hidden></label>
+    </div>
+    <div class="chop-scrub" id="chop_scrub" hidden>
+      <div class="heat" id="chop_heat"><div class="playhead" id="chop_head"></div></div>
+      <div class="row-between small muted"><span id="chop_now">0:00</span><span id="chop_total"></span></div>
+      <div class="chop-ctl">
+        <button class="secondary" id="chop_back10">−10 s</button>
+        <button class="secondary" id="chop_play">Play</button>
+        <button class="secondary" id="chop_fwd10">+10 s</button>
+      </div>
+      <div class="chop-ctl">
+        <button class="secondary" id="chop_in">Mark start</button>
+        <button class="primary" id="chop_out">Mark end</button>
+      </div>
+      <p class="small muted" id="chop_hint">Tap Mark start where a moment begins and Mark end where it stops. Each moment becomes a card below.</p>
+    </div>
+
+    <div class="row-between sec-head" id="chop_list_head" hidden><h2>Moments</h2><span class="muted small">Swipe right to keep, left to skip</span></div>
+    <div class="moments" id="chop_list"></div>
+  </main>
+  <footer class="chop-foot" id="chop_foot" hidden>
+    <div class="progrow"><div class="progress"><div id="chop_bar"></div></div></div>
+    <div class="row-between"><div class="small" id="chop_sum"></div>
+      <div class="makerow"><button id="chop_join" class="secondary">Join into one</button><button id="chop_render" class="primary">Render parts</button></div>
+    </div>
+  </footer>
+</section>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Home</button>
+  <button data-tab="edit" class="make-tab"><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Create</button>
+  <button data-tab="chop"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Chop</button>
+</nav>
+
+<!-- library item sheet -->
+<div class="sheet" id="libsheet" hidden>
+  <div class="sheet-body tall">
+    <div class="row-between"><h2 id="lib_title">Video</h2><button class="icon close" data-close="libsheet">✕</button></div>
+    <video id="lib_video" controls playsinline></video>
     <div class="row2">
-      <label>Start<input id="start" placeholder="0:00" inputmode="decimal"></label>
-      <label>End<input id="end" placeholder="end" inputmode="decimal"></label>
+      <button id="lib_share" class="primary">Save / Share</button>
+      <button id="lib_delete" class="secondary">Delete</button>
     </div>
-    <div id="files_extra"></div>
-    <div id="up_status" class="muted small"></div>
-  </section>
+  </div>
+</div>
 
-  <section class="card">
-    <div class="row-between"><h2>Preset</h2><button id="save_preset" class="link">Save current as preset</button></div>
-    <select id="preset"><option value="">Choose a preset…</option></select>
-    <div class="preset-actions">
-      <button id="def_preset" class="link" hidden>Make default</button>
-      <button id="share_preset" class="link" hidden>Share</button>
-      <button id="del_preset" class="link danger" hidden>Delete</button>
-      <label class="link">Import<input type="file" id="import_preset" accept=".json,application/json" hidden></label>
-    </div>
-  </section>
-
-  <section class="card preview-card">
-    <div class="row-between"><h2>Preview</h2><button id="refresh" class="link">Refresh</button></div>
-    <div class="preview"><img id="prev_img" alt=""><canvas id="prev_canvas"></canvas><p id="prev_msg" class="muted">Pick a video to see a preview</p></div>
-  </section>
-
-  <div id="controls"></div>
-
-  <div class="spacer"></div>
-</main>
-
-<footer>
-  <div class="progrow"><div class="progress"><div id="bar"></div></div><b id="pct"></b></div>
-  <div id="status" class="muted small">Ready</div>
-  <div class="makerow"><button id="make" class="primary">Make video</button><button id="cancel" class="secondary" hidden>Cancel</button></div>
-</footer>
-
-<!-- settings sheet -->
 <!-- record reaction sheet -->
 <div class="sheet" id="recsheet" hidden>
   <div class="sheet-body tall">

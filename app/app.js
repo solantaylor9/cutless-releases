@@ -5,6 +5,8 @@ import * as Local from "./local.js";
 import { TRANSITIONS, SFX_SOUNDS, sfxBuffer, EMOJI_MAP } from "./edits.js";
 import { openRecorder } from "./recorder.js";
 import * as Pro from "./pro.js";
+import * as Lib from "./library.js";
+import { initChop } from "./chop.js";
 
 const $ = (id) => document.getElementById(id);
 const DEFAULTS = {
@@ -210,6 +212,8 @@ const store = {
 };
 let S = { ...DEFAULTS, ...store.get("ct_settings", {}) };
 const DEV = { device: "pc", pc_url: "", pc_pin: "", phone_gpu: true, ...store.get("ct_device", {}) };
+// screen + editor view state: Simple (guided steps) or Advanced (every setting, one layer at a time)
+const UI = { mode: store.get("ct_ui", "simple"), step: "files", layer: "Clip", screen: "home" };
 const files = { main: null, webcam: null, caption_file: null, sfx_file: null };
 const uploads = {}; // key -> {file, id}
 let busy = false;
@@ -318,7 +322,7 @@ function buildControls() {
     const d = el("details", { class: "card" + (sec.only ? ` ${sec.only}-only` : ""), id: `sec_${i}` });
     d.dataset.group = sec.id;
     d._sec = sec;
-    if (sec.open) d.open = true;
+    d.open = true;
     d.append(el("summary", {}, sec.title, sec.pro ? el("span", { class: "pro-pill" }, "PRO") : null));
     for (const it of sec.items) d.append(control(it));
     if (sec.items.some((it) => it.adv)) {
@@ -335,20 +339,9 @@ function buildControls() {
   refreshVisibility();
 }
 
-// jump bar: tap a group to open it and scroll to it
-function jumpTo(group) {
-  const secs = [...document.querySelectorAll(`#controls details[data-group="${group}"]`)].filter((d) => getComputedStyle(d).display !== "none");
-  if (!secs.length) return;
-  secs.forEach((d) => (d.open = true));
-  const y = secs[0].getBoundingClientRect().top + window.scrollY - document.querySelector("header").offsetHeight - 6;
-  window.scrollTo({ top: y, behavior: "smooth" });
-}
-document.querySelectorAll("#jump button").forEach((b) => b.addEventListener("click", () => {
-  if (b.dataset.g === "files") window.scrollTo({ top: 0, behavior: "smooth" }); else jumpTo(b.dataset.g);
-}));
-
 function refreshVisibility() {
   document.body.className = S.mode + (camOn(S) ? " cam" : " nocam");
+  document.body.dataset.ui = UI.mode;
   $("start").closest(".row2").style.display = S.join_parts ? "none" : "";
   for (const d of document.querySelectorAll("#controls details")) {
     const sec = d._sec;
@@ -359,10 +352,11 @@ function refreshVisibility() {
     const it = w._it;
     const d = w.closest("details");
     let show = !it.when || it.when(S);
-    if (it.adv && d && !moreOpen.has(d._moreKey)) show = false;
+    if (it.adv && d && !moreOpen.has(d._moreKey) && UI.mode !== "advanced") show = false;
     if (it.pcOnly && DEV.device === "phone") show = false;
     w.style.display = show ? "" : "none";
   }
+  filterPanel();
   $("where").textContent = DEV.device === "pc" ? "My PC" : "This phone";
   $("where").className = "chip " + DEV.device;
 }
@@ -502,8 +496,9 @@ function reviewCaptions(text, hook = null) {
 
 // ------------------------------------------------------------------ result
 let lastResult = null;
-function showResult(blob, name) {
+function showResult(blob, name, kind) {
   lastResult = new File([blob], name, { type: blob.type || "video/mp4" });
+  Lib.add(blob, name, kind || S.mode).then(renderLibrary).catch(() => {});
   const url = URL.createObjectURL(blob);
   $("result_video").src = url;
   $("download").href = url;
@@ -547,6 +542,7 @@ async function makeOnPC() {
     } else if (j.state === "done") {
       status("Downloading your video…");
       const blob = await (await api(`/api/jobs/${id}/video`)).blob();
+      if (job.quiet) { job.out = blob; job.ext = "mp4"; return; }
       showResult(blob, baseName() + ".mp4");
       return;
     } else if (j.state === "error") {
@@ -563,33 +559,38 @@ async function makeOnPhone() {
     review: reviewCaptions,
     cancel: job,
   });
-  showResult(out.blob, baseName() + "." + out.ext, out.post_info);
+  if (job.quiet) { job.out = out.blob; job.ext = out.ext; return; }
+  showResult(out.blob, baseName() + "." + out.ext);
 }
 
-$("make").onclick = async () => {
-  if (busy) return;
-  if (!haveFiles()) { status(!camOn(S) ? "Pick a video first." : "Pick the footage and your webcam video first.", "bad"); return; }
+// quiet = true: the finished video is returned instead of shown (Chopping Block renders several in a row)
+async function runMake({ quiet = false, primed = false } = {}) {
+  if (busy) return null;
+  if (!haveFiles()) { status(!camOn(S) ? "Pick a video first." : "Pick the footage and your webcam video first.", "bad"); return null; }
   const len = checkLength(true);
-  if (len === "block") return;
-  if (DEV.device === "phone") Local.prime(files, S); // must run right inside the tap (phone playback rules)
+  if (len === "block") return null;
+  if (DEV.device === "phone" && !primed) Local.prime(files, S); // must run right inside the tap (phone playback rules)
   busy = true;
-  job = { cancelled: false, pcId: null };
+  job = { cancelled: false, pcId: null, quiet };
   $("make").disabled = true; $("make").textContent = "Working…";
   $("cancel").hidden = false; $("cancel").disabled = false; $("cancel").textContent = "Cancel";
   bar(0);
   try {
     if (DEV.device === "pc") await makeOnPC(); else await makeOnPhone();
     status("Done! Your video is ready.", "ok"); bar(1);
+    return quiet ? { blob: job.out, ext: job.ext } : true;
   } catch (e) {
     if (job.cancelled || e.message === "Cancelled.") status("Cancelled. Nothing was saved.");
     else status(e.message, "bad");
     bar(0, false);
+    return null;
   } finally {
     busy = false;
     $("make").disabled = false; $("make").textContent = "Make video";
     $("cancel").hidden = true;
   }
-};
+}
+$("make").onclick = () => runMake();
 $("cancel").onclick = async () => {
   if (!busy || job.cancelled) return;
   job.cancelled = true;
@@ -652,7 +653,7 @@ $("long_ok").onclick = () => { $("longsheet").hidden = true; };
 async function noteDuration(file) {
   if (!file || durations.has(file)) return;
   durations.set(file, await fileDuration(file));
-  if (file === files.main) checkLength();
+  if (file === files.main) { checkLength(); drawTrim(); }
 }
 
 // ------------------------------------------------------------------ presets
@@ -789,7 +790,7 @@ function pickFile(inputId, key, labelId) {
     files[key] = $(inputId).files[0] || null;
     $(labelId).textContent = files[key]?.name || "Choose video";
     delete uploads[key];
-    if (key === "main") noteDuration(files[key]);
+    if (key === "main") { noteDuration(files[key]); editTitle(); }
     schedulePreview();
   });
 }
@@ -797,7 +798,7 @@ pickFile("f_main", "main", "n_main");
 pickFile("f_webcam", "webcam", "n_webcam");
 for (const id of ["start", "end"]) {
   $(id).value = S[id] || "";
-  $(id).addEventListener("change", () => { S[id] = $(id).value.trim(); save(); schedulePreview(); });
+  $(id).addEventListener("change", () => { S[id] = $(id).value.trim(); save(); drawTrim(); schedulePreview(); });
 }
 $("mode").querySelectorAll("button").forEach((b) => {
   b.classList.toggle("on", b.dataset.v === S.mode);
@@ -852,6 +853,7 @@ function pairWith(code, url) {
 }
 
 $("gear").onclick = openSettings;
+// shared sheets close with data-close (library sheet too)
 $("where").onclick = openSettings;
 document.querySelectorAll("[data-close]").forEach((b) => (b.onclick = () => {
   $(b.dataset.close).hidden = true;
@@ -957,6 +959,7 @@ function showInstallHint() {
   else if (DEV.pc_url) checkPC();   // learns whether the PC has Pro
   proButton();
   buildControls();
+  initShell();
   loadPresetList();
   loadCampaigns();
   showInstallHint();
@@ -994,6 +997,7 @@ $("rec_react").addEventListener("click", () => {
     S.offset = offset.toFixed(2);
     save(); buildControls(); schedulePreview();
     status(`Reaction recorded and lined up (${S.offset} s).`, "ok");
+    editTitle();
   });
 });
 
@@ -1036,3 +1040,210 @@ function openPro(reason = "") {
 }
 $("pro_btn").onclick = () => openPro();
 $("pro_close").onclick = () => ($("prosheet").hidden = true);
+
+// ------------------------------------------------------------------ app shell: home, editor, chopping block
+const STEPS = ["files", "look", "captions", "sound", "post"];
+const STEP_NAMES = { files: "Files", look: "Look", captions: "Captions", sound: "Sound", post: "Post" };
+const STEP_GROUPS = { files: ["files"], look: ["look"], captions: ["captions"], sound: ["sound"], post: ["hook", "export"] };
+
+function panels() { return [...$("panel").querySelectorAll(":scope > .card, #controls > details")]; }
+function layerOf(p) { return p.dataset.layer || p._sec?.title || ""; }
+// a section that applies right now (Short/Reaction, webcam on/off, its own condition)
+function applies(p) {
+  const sec = p._sec;
+  if (!sec) return true;
+  if (sec.only === "cam" && !camOn(S)) return false;
+  if (sec.only === "nocam" && camOn(S)) return false;
+  return !sec.when || sec.when(S);
+}
+
+function filterPanel() {
+  if (!$("panel")) return;
+  const ps = panels();
+  if (UI.mode === "simple") {
+    const groups = STEP_GROUPS[UI.step];
+    for (const p of ps) p.toggleAttribute("data-hide", !groups.includes(p.dataset.group));
+    const i = STEPS.indexOf(UI.step);
+    $("steps").querySelectorAll("button").forEach((b) => {
+      const j = STEPS.indexOf(b.dataset.step);
+      b.classList.toggle("on", j === i); b.classList.toggle("done", j < i);
+    });
+    $("step_back").hidden = i === 0 || busy;
+    $("step_next").hidden = i === STEPS.length - 1 || busy;
+    $("step_next").textContent = i < STEPS.length - 1 ? `Next: ${STEP_NAMES[STEPS[i + 1]]}` : "";
+    $("make").hidden = i !== STEPS.length - 1 && !busy;
+  } else {
+    // layer chips: one per section that applies, plus your clip and presets
+    const names = [];
+    for (const p of ps) { const n = layerOf(p); if (n && applies(p) && !names.includes(n)) names.push(n); }
+    if (!names.includes(UI.layer)) UI.layer = names[0];
+    const bar = $("layers");
+    if (bar.dataset.names !== names.join("|")) {
+      bar.dataset.names = names.join("|");
+      bar.innerHTML = "";
+      for (const n of names) {
+        const b = el("button", { type: "button" }, n.replace("Zoom punch-ins", "Zooms").replace("Cut dead air", "Dead air"));
+        b.dataset.layer = n;
+        b.onclick = () => { UI.layer = n; filterPanel(); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        bar.append(b);
+      }
+    }
+    bar.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.layer === UI.layer));
+    for (const p of ps) p.toggleAttribute("data-hide", layerOf(p) !== UI.layer);
+    $("step_back").hidden = true; $("step_next").hidden = true; $("make").hidden = false;
+  }
+  $("ui_mode").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.v === UI.mode));
+}
+
+function goStep(step) { UI.step = step; filterPanel(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+
+function editTitle() {
+  $("edit_name").textContent = files.main ? files.main.name.replace(/\.[^.]+$/, "") : (S.mode === "reaction" ? "New reaction" : "New short");
+  const total = files.main && durations.get(files.main);
+  $("edit_sub").textContent = [S.mode === "reaction" ? "Reaction" : "Short", total ? fmtLen(total) : "", DEV.device === "pc" ? "made on your PC" : "made on this phone"].filter(Boolean).join(" · ");
+  const r = $("resume");
+  if (files.main) { r.hidden = false; $("resume_name").textContent = "Keep editing " + files.main.name.replace(/\.[^.]+$/, ""); $("resume_sub").textContent = $("edit_sub").textContent; }
+}
+
+function show(screen) {
+  UI.screen = screen;
+  document.body.dataset.screen = screen;
+  for (const id of ["home", "edit", "chop"]) $("scr_" + id).hidden = id !== screen;
+  $("tabbar").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.tab === screen));
+  window.scrollTo(0, 0);
+  if (screen === "edit") { editTitle(); filterPanel(); drawTrim(); }
+  if (screen === "home") renderLibrary();
+}
+
+function setMode(mode) {
+  if (S.mode === mode) return;
+  S.mode = mode; save();
+  $("mode").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x.dataset.v === mode));
+  buildControls(); schedulePreview(); loadModeDefault();
+}
+
+// ---- trim bar under the preview (Start / End by dragging)
+const fmtTime = (t) => `${Math.floor(t / 60)}:${(t % 60).toFixed(1).padStart(4, "0")}`;
+function drawTrim() {
+  const total = files.main && durations.get(files.main);
+  const box = $("trim");
+  box.hidden = !total;
+  if (!total) return;
+  const a = $("trim_a"), b = $("trim_b");
+  a.max = b.max = total;
+  const parts = $("trim_parts"); parts.innerHTML = "";
+  const joined = !!S.join_parts;
+  a.style.display = b.style.display = joined ? "none" : "";
+  $("trim_sel").style.display = joined ? "none" : "";
+  if (joined) {
+    for (const [x, y] of parsePartsSimple(S.parts || "")) parts.append(el("div", { style: `left:${(x / total) * 100}%;width:${(Math.min(y, total) - x) / total * 100}%` }));
+    $("trim_ta").textContent = "0:00"; $("trim_tb").textContent = fmtLen(total);
+    $("trim_len").textContent = `Joining ${parsePartsSimple(S.parts || "").length} parts · ${fmtLen(usedLength(total))}`;
+    return;
+  }
+  const st = Math.max(0, Local.parseTime(S.start) || 0), en = Math.min(total, Local.parseTime(S.end) || total);
+  a.value = st; b.value = en;
+  paintTrim(st, en, total);
+}
+function paintTrim(st, en, total) {
+  $("trim_sel").style.left = (st / total) * 100 + "%";
+  $("trim_sel").style.width = Math.max(0, en - st) / total * 100 + "%";
+  $("trim_ta").textContent = fmtTime(st); $("trim_tb").textContent = fmtTime(en);
+  $("trim_len").textContent = fmtLen(en - st) + " long";
+}
+function trimInput(which) {
+  const total = durations.get(files.main); if (!total) return;
+  let st = Number($("trim_a").value), en = Number($("trim_b").value);
+  if (en - st < 0.5) { if (which === "a") st = Math.max(0, en - 0.5); else en = Math.min(total, st + 0.5); $("trim_a").value = st; $("trim_b").value = en; }
+  paintTrim(st, en, total);
+  S.start = st > 0.05 ? fmtTime(st) : ""; S.end = en < total - 0.05 ? fmtTime(en) : "";
+  $("start").value = S.start; $("end").value = S.end;
+}
+for (const w of ["a", "b"]) {
+  $("trim_" + w).addEventListener("input", () => trimInput(w));
+  $("trim_" + w).addEventListener("change", () => { save(); checkLength(); schedulePreview(); });
+}
+
+// ---- your videos (library)
+let libFilter = "all";
+const libUrls = [];
+async function renderLibrary() {
+  let rows = [];
+  try { rows = await Lib.list(); } catch {}
+  libUrls.splice(0).forEach((u) => URL.revokeObjectURL(u));
+  const shown = rows.filter((r) => libFilter === "all" || r.kind === libFilter);
+  const g = $("lib"); g.innerHTML = "";
+  for (const r of shown) {
+    const url = URL.createObjectURL(r.blob); libUrls.push(url);
+    const v = el("video", { muted: "", playsinline: "", preload: "metadata" }); v.src = url + "#t=0.5";
+    const b = el("button", { type: "button", "aria-label": r.name }, v, el("span", { class: "tag" }, r.name.replace(/\.[^.]+$/, "")));
+    b.onclick = () => openLibItem(r);
+    g.append(b);
+  }
+  $("lib_count").textContent = rows.length ? `${rows.length} video${rows.length === 1 ? "" : "s"}` : "";
+  $("lib_empty").hidden = shown.length > 0;
+  $("lib_empty").textContent = rows.length ? "Nothing here yet." : "Videos you make show up here, so you can share them again later. They're kept on this phone only.";
+}
+let libItem = null;
+function openLibItem(r) {
+  libItem = r;
+  $("lib_title").textContent = r.name;
+  $("lib_video").src = URL.createObjectURL(r.blob);
+  $("libsheet").hidden = false;
+}
+$("lib_share").onclick = async () => {
+  if (!libItem) return;
+  const f = new File([libItem.blob], libItem.name, { type: libItem.blob.type || "video/mp4" });
+  if (navigator.canShare && navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], title: f.name }); return; } catch { return; } }
+  const a = document.createElement("a"); a.href = $("lib_video").src; a.download = f.name; a.click();
+};
+$("lib_delete").onclick = async () => {
+  if (!libItem || !confirm(`Delete "${libItem.name}" from this phone?`)) return;
+  await Lib.remove(libItem.id); $("libsheet").hidden = true; libItem = null; renderLibrary();
+};
+$("lib_filter").querySelectorAll("button").forEach((b) => (b.onclick = () => {
+  libFilter = b.dataset.f;
+  $("lib_filter").querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
+  renderLibrary();
+}));
+
+function initShell() {
+  document.body.dataset.ui = UI.mode;
+  // home quick starts
+  document.querySelectorAll("[data-start]").forEach((b) => (b.onclick = () => {
+    const k = b.dataset.start;
+    if (k === "chop") return show("chop");
+    if (k === "record") {
+      setMode("reaction"); UI.step = "files"; show("edit");
+      if (!files.main) { status("Pick the video you're reacting to, then tap Record my reaction now."); $("f_main").click(); }
+      else $("rec_react").click();
+      return;
+    }
+    setMode(k); UI.step = "files"; show("edit");
+    if (!files.main) $("f_main").click();
+  }));
+  $("resume").onclick = () => show("edit");
+  $("tabbar").querySelectorAll("button").forEach((b) => (b.onclick = () => show(b.dataset.tab)));
+  $("edit_back").onclick = () => show("home");
+  $("chop_back").onclick = () => show("home");
+  // Simple / Advanced
+  $("ui_mode").querySelectorAll("button").forEach((b) => (b.onclick = () => {
+    UI.mode = b.dataset.v; store.set("ct_ui", UI.mode); refreshVisibility();
+  }));
+  $("steps").querySelectorAll("button").forEach((b) => (b.onclick = () => goStep(b.dataset.step)));
+  $("step_next").onclick = () => { const i = STEPS.indexOf(UI.step); if (i < STEPS.length - 1) goStep(STEPS[i + 1]); };
+  $("step_back").onclick = () => { const i = STEPS.indexOf(UI.step); if (i > 0) goStep(STEPS[i - 1]); };
+  // the preview shrinks while you scroll through settings
+  let small = false;
+  window.addEventListener("scroll", () => {
+    const want = UI.screen === "edit" && window.scrollY > 60;
+    if (want !== small) { small = want; document.body.classList.toggle("stage-small", small); }
+  }, { passive: true });
+  document.querySelectorAll('[data-close="libsheet"]').forEach((b) => (b.onclick = () => { $("libsheet").hidden = true; $("lib_video").pause(); }));
+  initChop({
+    get S() { return S; }, files, uploads, durations, save, status, toast, buildControls, schedulePreview, refreshVisibility,
+    runMake, setMode, show, editTitle, fmtLen, fmtTime, renderLibrary, Lib, isPhone: () => DEV.device === "phone",
+    prime: () => Local.prime(files, S), parseTime: Local.parseTime,
+  });
+  show("home");
+}
