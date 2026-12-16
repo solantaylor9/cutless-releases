@@ -1,0 +1,46 @@
+/* Help page: topic cards, then one wide section per topic, laid out like the rest of the site */
+html { scroll-padding-top: 90px; }
+.help-topics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-bottom: 10px; }
+.topic { display: grid; gap: 4px; padding: 20px; text-decoration: none; color: var(--text); transition: transform .3s var(--spring); }
+.topic:hover { transform: translateY(-4px); }
+.topic b { font-size: 17px; }
+.topic .muted { font-size: 14px; }
+.t-num { width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; background: var(--soft); color: var(--soft-text); font-weight: 800; margin-bottom: 8px; }
+
+.help-sec { padding: clamp(34px, 5vw, 64px) 0; }
+.help-head { text-align: center; max-width: 680px; margin: 0 auto 30px; }
+.help-head.left { text-align: left; margin: 0; }
+.help-head h2 { font-size: clamp(32px, 3.8vw, 48px); margin: 8px 0 12px; letter-spacing: -.03em; }
+.help-head .btn { margin-top: 10px; }
+
+.help-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.help-steps li { padding: 24px; }
+.help-steps h3 { margin: 14px 0 6px; font-size: 20px; }
+.help-steps p { margin: 0; color: var(--muted); }
+.n { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--accent); color: var(--ink); font-weight: 800; }
+.help-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 26px; }
+
+.help-split { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 50px; align-items: center; }
+.help-split.flip .help-head { order: 2; }
+.help-list { list-style: none; margin: 0; padding: 8px 24px; }
+.help-list li { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid var(--line); }
+.help-list li:last-child { border-bottom: 0; }
+.help-list b { font-size: 16.5px; }
+.help-list p { margin: 4px 0 0; color: var(--muted); }
+.help-list p b { font-size: inherit; color: var(--text); }
+
+.help-faq { max-width: 820px; margin: 0 auto; }
+.help-sec a:not(.btn) { color: var(--soft-text); font-weight: 600; }
+
+.callout { padding: 14px 18px; border-radius: 14px; background: var(--soft); color: var(--soft-text) !important; font-weight: 600; margin-top: 18px; }
+
+.contact-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: clamp(26px, 4vw, 44px); }
+.contact-card h2 { font-size: clamp(30px, 3.4vw, 44px); margin: 8px 0 10px; }
+.contact-card p.muted { margin: 0; max-width: 520px; }
+
+@media (max-width: 900px) {
+  .help-topics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .help-steps { grid-template-columns: 1fr; }
+  .help-split { grid-template-columns: 1fr; gap: 24px; }
+  .help-split.flip .help-head { order: 0; }
+}
