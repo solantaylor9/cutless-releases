@@ -18,9 +18,9 @@
 <link rel="preload" href="../assets/fonts/PlusJakartaSans.ttf" as="font" type="font/ttf" crossorigin>
 <script>try{history.scrollRestoration="manual"}catch(e){}</script>
 <script>try{var t=localStorage.getItem("cutless_theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");document.querySelector('meta[name="theme-color"]').content="#141416"}}catch(e){}</script>
-<link rel="stylesheet" href="../assets/site.css?v=18"><link rel="stylesheet" href="../assets/home.css?v=18"><link rel="stylesheet" href="../assets/pricing.css?v=18"><link rel="stylesheet" href="../assets/features.css?v=18">
+<link rel="stylesheet" href="../assets/site.css?v=19"><link rel="stylesheet" href="../assets/home.css?v=19"><link rel="stylesheet" href="../assets/pricing.css?v=19"><link rel="stylesheet" href="../assets/features.css?v=19">
 
-<script src="../assets/site.js?v=18" defer></script><script src="../assets/scenes.js?v=18" defer></script><script src="../assets/home.js?v=18" defer></script><script src="../assets/pricing.js?v=18" defer></script><script src="../assets/features.js?v=18" defer></script>
+<script src="../assets/site.js?v=19" defer></script><script src="../assets/scenes.js?v=19" defer></script><script src="../assets/home.js?v=19" defer></script><script src="../assets/pricing.js?v=19" defer></script><script src="../assets/features.js?v=19" defer></script>
 </head>
 <body class="page-features">
 <a class="skip" href="#main">Skip to content</a>
@@ -253,7 +253,7 @@
 <!-- ============ SIMPLE VS ADVANCED -->
 <section class="wrap plans-head cmp-head" id="compare">
   <p class="eyebrow rv">Simple vs Advanced</p>
-  <h2 class="split">Every difference, <i>side by side.</i></h2>
+  <h2 class="split">Start simple. <i>Go further with Pro.</i></h2>
 </section>
 <section class="wrap duel" data-stagger>
   <div class="card side s"><span class="label">Simple editor · Free</span><div class="num"><span data-count="28">28</span> settings</div><div class="bar"><i style="--w:15%"></i></div><p class="muted">Five easy steps. Everything a great short needs, with no limits and no watermark.</p></div>
@@ -261,60 +261,64 @@
   <div class="card side a"><span class="label">Advanced editor · Pro</span><div class="num"><span data-count="183">183</span> settings</div><div class="bar"><i style="--w:100%"></i></div><p class="muted">Every part of your short is yours to change, from the first frame to the last sound.</p></div>
 </section>
 
-<section class="wrap areas-wrap">
-  <div class="areas-head"><span></span><span class="label">Simple · Free</span><span class="label adv-label">Advanced · Pro</span></div>
-  <div class="spec" id="spec" hidden>
-    <div class="spec-tabs" id="specTabs" role="tablist" aria-label="Areas"></div>
-    <div class="spec-panel card" id="specPanel" role="tabpanel"></div>
+<section class="wrap pro-adds">
+  <div class="pa-grid" data-stagger>
+    <article class="card pa-tile">
+      <div class="pa-top"><span class="pa-ico" aria-hidden="true">Aa</span><h3>Captions</h3></div>
+      <p class="muted small">Style every letter, and choose exactly how each word lights up.</p>
+      <div class="pa-meter" role="img" aria-label="10 settings in Simple, 23 in Advanced"><div class="pa-row"><span>Simple</span><b class="pa-bar"><i style="--w:43%"></i></b><span class="mono">10</span></div><div class="pa-row adv"><span>Advanced</span><b class="pa-bar"><i style="--w:100%"></i></b><span class="mono">23</span></div></div>
+      <ul class="pa-pills"><li>Outline and shadow</li><li>Glow and box behind</li><li>Pick the language</li></ul>
+    </article>
+    <article class="card pa-tile">
+      <div class="pa-top"><span class="pa-ico" aria-hidden="true">H</span><h3>Hook Text</h3></div>
+      <p class="muted small">Make the first line yours, with its own colors, size, place and entrance.</p>
+      <div class="pa-meter" role="img" aria-label="3 settings in Simple, 9 in Advanced"><div class="pa-row"><span>Simple</span><b class="pa-bar"><i style="--w:33%"></i></b><span class="mono">3</span></div><div class="pa-row adv"><span>Advanced</span><b class="pa-bar"><i style="--w:100%"></i></b><span class="mono">9</span></div></div>
+      <ul class="pa-pills"><li>Entrance animation</li><li>A different hook per clip</li><li>Colors and size</li></ul>
+    </article>
+    <article class="card pa-tile">
+      <div class="pa-top"><span class="pa-ico" aria-hidden="true">◉</span><h3>Facecam</h3></div>
+      <p class="muted small">Frame your face exactly, with split sizes, borders and glowing dividers.</p>
+      <div class="pa-meter" role="img" aria-label="6 settings in Simple, 16 in Advanced"><div class="pa-row"><span>Simple</span><b class="pa-bar"><i style="--w:38%"></i></b><span class="mono">6</span></div><div class="pa-row adv"><span>Advanced</span><b class="pa-bar"><i style="--w:100%"></i></b><span class="mono">16</span></div></div>
+      <ul class="pa-pills"><li>Glowing divider line</li><li>Full-screen moments</li><li>Borders and rounding</li></ul>
+    </article>
+    <article class="card pa-tile">
+      <div class="pa-top"><span class="pa-ico" aria-hidden="true">▣</span><h3>Video and background</h3></div>
+      <p class="muted small">Fine-tune what sits behind your video, down to the blur and the color.</p>
+      <div class="pa-meter" role="img" aria-label="2 settings in Simple, 6 in Advanced"><div class="pa-row"><span>Simple</span><b class="pa-bar"><i style="--w:33%"></i></b><span class="mono">2</span></div><div class="pa-row adv"><span>Advanced</span><b class="pa-bar"><i style="--w:100%"></i></b><span class="mono">6</span></div></div>
+      <ul class="pa-pills"><li>How blurry</li><li>Darken the background</li><li>Any color</li></ul>
+    </article>
+    <article class="card pa-tile">
+      <div class="pa-top"><span class="pa-ico" aria-hidden="true">Fx</span><h3>Filters</h3><span class="pa-tag">Pro only</span></div>
+      <p class="muted small">Fourteen color looks for any part of your short.</p>
+      <div class="pa-meter" role="img" aria-label="0 settings in Simple, 5 in Advanced"><div class="pa-row"><span>Simple</span><b class="pa-bar"><i style="--w:0%"></i></b><span class="mono">0</span></div><div class="pa-row adv"><span>Advanced</span><b class="pa-bar"><i style="--w:100%"></i></b><span class="mono">5</span></div></div>
+      <ul class="pa-pills"><li>14 looks, Vivid to Noir</li><li>Just the facecam or video</li><li>Warmth, fade, dark edges</li></ul>
+    </article>
+    <article class="card pa-tile">
+      <div class="pa-top"><span class="pa-ico" aria-hidden="true">✂</span><h3>Editing and timing</h3></div>
+      <p class="muted small">Cut inside a clip, drop the silences, and add zooms and slow-mo.</p>
+      <div class="pa-meter" role="img" aria-label="5 settings in Simple, 11 in Advanced"><div class="pa-row"><span>Simple</span><b class="pa-bar"><i style="--w:45%"></i></b><span class="mono">5</span></div><div class="pa-row adv"><span>Advanced</span><b class="pa-bar"><i style="--w:100%"></i></b><span class="mono">11</span></div></div>
+      <ul class="pa-pills"><li>Remove silences</li><li>21 transitions</li><li>Slow-mo and zooms</li></ul>
+    </article>
+    <article class="card pa-tile">
+      <div class="pa-top"><span class="pa-ico" aria-hidden="true">✦</span><h3>On screen</h3><span class="pa-tag">Pro only</span></div>
+      <p class="muted small">Your own timed text, stickers, a progress bar and emoji pop-ups.</p>
+      <div class="pa-meter" role="img" aria-label="0 settings in Simple, 4 in Advanced"><div class="pa-row"><span>Simple</span><b class="pa-bar"><i style="--w:0%"></i></b><span class="mono">0</span></div><div class="pa-row adv"><span>Advanced</span><b class="pa-bar"><i style="--w:100%"></i></b><span class="mono">4</span></div></div>
+      <ul class="pa-pills"><li>Timed text</li><li>Stickers and arrows</li><li>Progress bar</li></ul>
+    </article>
+    <article class="card pa-tile">
+      <div class="pa-top"><span class="pa-ico" aria-hidden="true">♪</span><h3>Sound</h3><span class="pa-tag">Pro only</span></div>
+      <p class="muted small">Music that gets quieter when you talk, sound effects and voice-over.</p>
+      <div class="pa-meter" role="img" aria-label="0 settings in Simple, 7 in Advanced"><div class="pa-row"><span>Simple</span><b class="pa-bar"><i style="--w:0%"></i></b><span class="mono">0</span></div><div class="pa-row adv"><span>Advanced</span><b class="pa-bar"><i style="--w:100%"></i></b><span class="mono">7</span></div></div>
+      <ul class="pa-pills"><li>Auto-quieting music</li><li>Sound effects</li><li>Voice cleanup</li></ul>
+    </article>
+    <article class="card pa-tile">
+      <div class="pa-top"><span class="pa-ico" aria-hidden="true">↓</span><h3>Saving</h3></div>
+      <p class="muted small">Faster saves on your graphics card, at the frame rate you pick.</p>
+      <div class="pa-meter" role="img" aria-label="2 settings in Simple, 4 in Advanced"><div class="pa-row"><span>Simple</span><b class="pa-bar"><i style="--w:50%"></i></b><span class="mono">2</span></div><div class="pa-row adv"><span>Advanced</span><b class="pa-bar"><i style="--w:100%"></i></b><span class="mono">4</span></div></div>
+      <ul class="pa-pills"><li>Graphics card saving</li><li>Frames per second</li></ul>
+    </article>
   </div>
-  <div class="areas" data-stagger>
-      <div class="area card">
-        <div class="area-name"><span class="area-ico">Aa</span><b>Captions</b><span class="area-blurb" hidden>Style every letter: outline, shadow, glow, a box behind, and exactly how each word lights up.</span><span class="area-count mono">10 → 23</span></div>
-        <ul class="col simple"><li>5 ready-made looks</li><li>Live or still captions</li><li>Word size</li><li>Color of the word being said</li><li>All capital letters</li><li>Word animation</li><li>Words at a time</li><li>Where the words go</li><li>Color the key words</li><li>Words to spell right</li></ul>
-        <ul class="col adv"><li class="all">Everything in Simple, plus</li><li>Word color</li><li>Outline thickness and color</li><li>Shadow</li><li>Glow around the words</li><li>Box behind the words</li><li>Hide commas and periods</li><li>How the spoken word is highlighted</li><li>How each line appears</li><li>Key word color</li><li>Most letters per line</li><li>Captions from the video's sound, your mic, or both</li><li>Speech recognition accuracy</li><li>Language</li></ul>
-      </div>
-      <div class="area card">
-        <div class="area-name"><span class="area-ico">H</span><b>Hook Text</b><span class="area-blurb" hidden>Make the first line yours, with its own colors, size, place on screen and entrance.</span><span class="area-count mono">3 → 9</span></div>
-        <ul class="col simple"><li>Off, automatic, or your own text</li><li>Box or outline</li><li>How long it shows</li></ul>
-        <ul class="col adv"><li class="all">Everything in Simple, plus</li><li>Same hook on every clip, or a different one for each</li><li>How it animates in</li><li>Word color</li><li>Box color</li><li>Word size</li><li>How high on the screen</li></ul>
-      </div>
-      <div class="area card">
-        <div class="area-name"><span class="area-ico">◉</span><b>Facecam</b><span class="area-blurb" hidden>Frame your face exactly: split sizes, borders, glowing dividers and full-screen moments.</span><span class="area-count mono">6 → 16</span></div>
-        <ul class="col simple"><li>Add your facecam, or find it in the video</li><li>Zoom in on your face</li><li>Stacked or in a corner</li><li>Which corner</li><li>Square, rounded or circle</li><li>Facecam above or below the video</li></ul>
-        <ul class="col adv"><li class="all">Everything in Simple, plus</li><li>How much space each half gets</li><li>Divider line between the halves, with color and glow</li><li>Round the corners</li><li>Border and border color</li><li>Facecam size and box shape</li><li>Space between the halves</li><li>Choose which part of the video shows</li><li>Switch to full-screen facecam, then back</li><li>Move your face left, right, up or down</li><li>Mirror the facecam</li></ul>
-      </div>
-      <div class="area card">
-        <div class="area-name"><span class="area-ico">▣</span><b>Video and background</b><span class="area-blurb" hidden>Fine-tune what sits behind your video, down to the blur, the darkness and the color.</span><span class="area-count mono">2 → 6</span></div>
-        <ul class="col simple"><li>Blurred, black or colored background</li><li>Zoom in on the video</li></ul>
-        <ul class="col adv"><li class="all">Everything in Simple, plus</li><li>How blurry</li><li>Darken the background</li><li>Any background color</li><li>Move the video up or down</li></ul>
-      </div>
-      <div class="area card">
-        <div class="area-name"><span class="area-ico">Fx</span><b>Filters</b><span class="area-blurb" hidden>Fourteen color looks you can put on any part of your short, on just the video, your facecam or something on top.</span><span class="area-count mono">0 → 5</span></div>
-        <ul class="col simple"><li class="none">Not in Simple</li></ul>
-        <ul class="col adv"><li class="all">Everything in Simple, plus</li><li>14 looks, from Vivid to Noir</li><li>On the whole short or just part of it</li><li>On the main video, the facecam, or something on top</li><li>How strong</li><li>Brightness, contrast, color, warmth, fade and dark edges</li></ul>
-      </div>
-      <div class="area card">
-        <div class="area-name"><span class="area-ico">✂</span><b>Editing and timing</b><span class="area-blurb" hidden>Cut inside a clip, drop the silences, and add transitions, zooms and slow-mo.</span><span class="area-count mono">5 → 11</span></div>
-        <ul class="col simple"><li>Find the best moments</li><li>Pick a part yourself</li><li>Trim the start and end</li><li>Clip Pool for many shorts</li><li>Several shapes at once</li><li>Join several files into one video</li><li>Start from a blank video</li><li>Chopping Block for videos up to 30 minutes (3 parts)</li></ul>
-        <ul class="col adv"><li class="all">Everything in Simple, plus</li><li>Cut parts out of the middle</li><li>Remove silences, with your own pause length</li><li>21 transitions, with adjustable length</li><li>Zoom in on big moments</li><li>Slow-mo and fast-forward</li><li>Smooth loops back to the start</li><li>Chopping Block for any length, any number of parts</li></ul>
-      </div>
-      <div class="area card">
-        <div class="area-name"><span class="area-ico">✦</span><b>On screen</b><span class="area-blurb" hidden>Add your own timed text, stickers, a progress bar and emoji that pop on the big words.</span><span class="area-count mono">0 → 4</span></div>
-        <ul class="col simple"><li class="none">Not in Simple</li></ul>
-        <ul class="col adv"><li class="all">Everything in Simple, plus</li><li>Up to 5 lines of your own text, timed</li><li>Stickers, arrows, circles and your pictures</li><li>Progress bar</li><li>Emoji pop-ups on key words</li></ul>
-      </div>
-      <div class="area card">
-        <div class="area-name"><span class="area-ico">♪</span><b>Sound</b><span class="area-blurb" hidden>Music that gets quieter when you talk, sound effects, voice-over and cleaner audio.</span><span class="area-count mono">0 → 7</span></div>
-        <ul class="col simple"><li class="none">Not in Simple</li></ul>
-        <ul class="col adv"><li class="all">Everything in Simple, plus</li><li>Music that gets quieter when someone talks</li><li>Sound effects, picked for you or placed by you</li><li>Voice-over</li><li>Separate volume for the video and your voice</li><li>Even out the volume</li><li>Lower the video's sound when you talk</li><li>Clean up your voice and remove noise</li></ul>
-      </div>
-      <div class="area card">
-        <div class="area-name"><span class="area-ico">↓</span><b>Saving</b><span class="area-blurb" hidden>Faster saves on your graphics card, and smoother video at the frame rate you pick.</span><span class="area-count mono">2 → 4</span></div>
-        <ul class="col simple"><li>Where videos are saved</li><li>Video quality</li></ul>
-        <ul class="col adv"><li class="all">Everything in Simple, plus</li><li>Faster saving with your graphics card</li><li>Frames per second</li></ul>
-      </div>
-  </div>
-  <p class="center muted small">You can open the Advanced editor and try every setting for free. Its preview shows a Cutless watermark, and saving videos from it needs <a href="../pricing/index.html">Pro</a>.</p>
+  <p class="center muted small pa-note">You can open the Advanced editor and try every setting for free. Its preview shows a Cutless watermark, and saving videos from it needs <a href="../pricing/index.html">Pro</a>.</p>
 </section>
 
 <!-- ============ SYSTEM REQUIREMENTS -->
