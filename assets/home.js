@@ -335,10 +335,11 @@
           if (on) { const w = p.querySelector(".b-wipe"); w.classList.remove("go"); void w.offsetWidth; w.classList.add("go"); } };
         if (on && !REDUCED_MOTION) timers.push(setTimeout(go, 420 + k * 220)); else go();
       });
-      $("brandBtn").textContent = on ? "✓ Saved. Undo?" : "Save as My brand";
-      $("brandBtn").classList.toggle("main", !on);
+      $("brandBtn").textContent = on ? "✓ Saved" : "Save as My brand";
+      $("brandBtn").disabled = on; $("brandReset").disabled = !on;
     };
-    $("brandBtn").onclick = () => { touched = true; apply(!wrap.classList.contains("on")); };
+    $("brandBtn").onclick = () => { touched = true; apply(true); };
+    $("brandReset").onclick = () => { touched = true; apply(false); $("brandBtn").focus(); };
     // show it once on its own, so people see what it does without clicking
     new IntersectionObserver((es, io) => es.forEach((en) => { if (!en.isIntersecting) return; io.disconnect();
       setTimeout(() => { if (!touched) apply(true); }, 1600); }), { threshold: .6 }).observe(row);

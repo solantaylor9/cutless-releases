@@ -495,7 +495,6 @@
 .why-card h3 { margin: 4px 0 0; font-size: 26px; }
 .why-tag { justify-self: start; font-size: 12.5px; font-weight: 800; padding: 5px 11px; border-radius: 99px; background: var(--second); color: var(--muted); }
 .why-card.adv .why-tag { background: var(--soft); color: var(--soft-text); }
-.why-prob { margin: 0; color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--accent) 70%, transparent); text-decoration-thickness: 2px; }
 .why-fix { margin: 0; font-size: 17.5px; font-weight: 600; }
 .why-fix::before { content: "✓ "; color: var(--good); font-weight: 800; }
 /* highlights grid */
