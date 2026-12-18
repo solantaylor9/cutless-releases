@@ -30,7 +30,7 @@
   }), { threshold: .6 });
   document.querySelectorAll("[data-count]").forEach((el) => io.observe(el));
 })();
-// Simple vs Advanced spec sheet: tabs per area, a meter, and a check grid of every setting.
+// Simple vs Pro spec sheet: tabs per area, a meter, and a check grid of every setting.
 (() => {
   const spec = document.getElementById("spec"); if (!spec) return;
   const areas = [...document.querySelectorAll(".areas .area")].map((a) => ({
@@ -59,12 +59,12 @@
         <h3>${esc(a.name)}</h3>
         <p class="muted">${esc(a.blurb)}</p>
         <div class="sp-meter"><div class="sp-row"><span>Simple</span><b class="mono">${s}</b></div><div class="sp-bar"><i style="--w:${t ? (s / t) * 100 : 0}%"></i></div>
-          <div class="sp-row adv"><span>Advanced</span><b class="mono">${t}</b></div><div class="sp-bar adv"><i style="--w:100%"></i></div></div>
-        <p class="sp-more">${s ? `<b>${t - s}</b> more settings in Advanced` : "Only in Advanced"}</p>
+          <div class="sp-row adv"><span>Pro</span><b class="mono">${t}</b></div><div class="sp-bar adv"><i style="--w:100%"></i></div></div>
+        <p class="sp-more">${s ? `<b>${t - s}</b> more settings in Pro` : "Only in Pro"}</p>
       </div>
       <div class="sp-grid" role="table" aria-label="${esc(a.name)} settings">
-        <div class="sp-h" role="row"><span role="columnheader">Setting</span><span role="columnheader">Simple</span><span role="columnheader" class="adv">Advanced</span></div>
-        ${rows.map(([n, inSimple], k) => `${!inSimple && (k === 0 || rows[k - 1][1]) ? '<div class="sp-div">Only in Advanced</div>' : ""}<div class="sp-r ${inSimple ? "" : "pro"}" role="row" style="--k:${k}"><span role="cell">${esc(n)}</span><span role="cell" class="c ${inSimple ? "yes" : "no"}">${inSimple ? check : '<i aria-label="Not included">–</i>'}</span><span role="cell" class="c yes adv">${check}</span></div>`).join("")}
+        <div class="sp-h" role="row"><span role="columnheader">Setting</span><span role="columnheader">Simple</span><span role="columnheader" class="adv">Pro</span></div>
+        ${rows.map(([n, inSimple], k) => `${!inSimple && (k === 0 || rows[k - 1][1]) ? '<div class="sp-div">Only in Pro</div>' : ""}<div class="sp-r ${inSimple ? "" : "pro"}" role="row" style="--k:${k}"><span role="cell">${esc(n)}</span><span role="cell" class="c ${inSimple ? "yes" : "no"}">${inSimple ? check : '<i aria-label="Not included">–</i>'}</span><span role="cell" class="c yes adv">${check}</span></div>`).join("")}
       </div>`;
     requestAnimationFrame(() => panel.classList.add("on"));
   }

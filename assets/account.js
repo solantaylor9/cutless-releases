@@ -111,7 +111,7 @@
       badge.textContent = late ? "Payment failed" : a.renews || a.plan === "gift" ? "Active" : "Cancelled"; badge.className = "badge " + (late ? "bad" : a.renews || a.plan === "gift" ? "good" : "warn");
     } else {
       $("state").textContent = "Free plan"; badge.textContent = "Free"; badge.className = "badge";
-      $("when").textContent = a.until ? "Your Pro ended on " + date(a.until) + "." : "Everything in the Simple editor, no limits. Get Pro for the Advanced editor.";
+      $("when").textContent = a.until ? "Your Pro ended on " + date(a.until) + "." : "Everything in the Simple editor, no limits. Get Pro to save videos from the Pro editor.";
     }
     $("buy").hidden = a.banned || (a.pro && a.renews);
     $("manage").hidden = !a.can_manage;

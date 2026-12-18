@@ -519,4 +519,3 @@
 .pc-facts b { font-size: 16px; } .pc-facts span { color: var(--muted); font-size: 14px; }
 @media (max-width: 900px) { .hl-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pc-card { grid-template-columns: 1fr; gap: 24px; } }
 @media (max-width: 700px) { .why-grid { grid-template-columns: 1fr; } .hl-grid { gap: 10px; } .hl-card { padding: 8px 8px 14px; } .hl-card h3 { font-size: 16px; } .hl-card p { font-size: 13px; } .pc-facts { grid-template-columns: 1fr 1fr; } }
-.hl-card[href$="#my-brand"] .hl-media canvas { filter: hue-rotate(150deg) saturate(1.2); }

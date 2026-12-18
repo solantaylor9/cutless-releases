@@ -176,10 +176,95 @@
   })();
   }
 
-  // ================= home highlights: a still from each feature's demo scene
-  document.querySelectorAll(".hl-media canvas[data-scene]").forEach((c, i) => {
-    try { const o = Scenes.offscreen(c.dataset.scene, 640, 360); o.draw(5 + i * 1.7); c.width = 640; c.height = 360; c.getContext("2d").drawImage(o.canvas, 0, 0); } catch (e) {}
-  });
+  // ================= home highlights: a small picture of each feature, drawn on a still of its demo scene
+  (() => {
+    const cs = [...document.querySelectorAll(".hl-media canvas[data-thumb]")]; if (!cs.length) return;
+    const W = 640, H = 360, CORAL = "#FF5A4E", CREAM = "#F6F2EA", INK = "#17161A", F = '"Jakarta", system-ui, sans-serif';
+    const bg = (scene, t, w = W, h = H) => { const o = Scenes.offscreen(scene, w, h); o.draw(t); return o.canvas; };
+    const rr = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+    const shade = (g, a = .35) => { g.fillStyle = `rgba(10,10,14,${a})`; g.fillRect(0, 0, W, H); };
+    const pill = (g, txt, x, y, size, fill, color, padX = 14) => {
+      g.font = `800 ${size}px ${F}`; const w = g.measureText(txt).width + padX * 2, h = size * 1.55;
+      g.fillStyle = fill; rr(g, x, y, w, h, h / 2); g.fill(); g.fillStyle = color; g.textBaseline = "middle"; g.fillText(txt, x + padX, y + h / 2 + 1); return w;
+    };
+    const D = {
+      captions(g) { // a tall short with word-by-word captions, the spoken word lit up
+        g.drawImage(bg("neon", 6), 0, 0); shade(g, .25);
+        g.font = `800 40px ${F}`; g.textBaseline = "middle"; g.lineJoin = "round";
+        const words = ["THIS", "CHANGES", "EVERYTHING"], ws = words.map((w) => g.measureText(w).width), gap = 16, tot = ws.reduce((a, b) => a + b) + gap * 2;
+        let x = (W - tot) / 2; const y = 250;
+        words.forEach((w, i) => {
+          if (i === 1) { g.fillStyle = CORAL; rr(g, x - 10, y - 32, ws[i] + 20, 64, 12); g.fill(); }
+          g.lineWidth = 9; g.strokeStyle = INK; if (i !== 1) g.strokeText(w, x, y);
+          g.fillStyle = i === 1 ? INK : "#fff"; g.fillText(w, x, y); x += ws[i] + gap;
+        });
+        pill(g, "Aa  Bold pop", 24, 22, 26, "rgba(23,22,26,.75)", "#fff");
+      },
+      "chopping-block"(g) { // a long video cut into parts
+        g.fillStyle = "#1b1a20"; g.fillRect(0, 0, W, H);
+        const full = bg("podcast", 4, 1200, 360), y = 70, h = 84, x0 = 32, w = W - 64;
+        g.save(); rr(g, x0, y, w, h, 12); g.clip(); g.drawImage(full, 0, 0, 1200, 360, x0, y, w, h * 1.0); g.restore();
+        g.font = `800 24px ${F}`; g.fillStyle = "#fff"; g.textBaseline = "alphabetic"; g.fillText("Full stream · 2:14:08", x0, y - 18);
+        [1, 2].forEach((k) => { const cx = x0 + w * k / 3; g.strokeStyle = CORAL; g.lineWidth = 4; g.setLineDash([8, 7]); g.beginPath(); g.moveTo(cx, y - 8); g.lineTo(cx, y + h + 8); g.stroke(); g.setLineDash([]);
+          g.fillStyle = CORAL; g.beginPath(); g.arc(cx, y - 8, 15, 0, 7); g.fill(); g.fillStyle = INK; g.font = `800 17px ${F}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("✂", cx, y - 7); g.textAlign = "left"; });
+        const pw = (w - 2 * 22) / 3;
+        for (let k = 0; k < 3; k++) { const px = x0 + k * (pw + 22), py = 200;
+          g.save(); rr(g, px, py, pw, 118, 12); g.clip(); g.drawImage(full, k * 400, 0, 400, 360, px, py, pw, 118 * 1.0); g.fillStyle = "rgba(10,10,14,.25)"; g.fillRect(px, py, pw, 118); g.restore();
+          pill(g, `Part ${k + 1}`, px + 10, py + 10, 22, CREAM, INK, 11); }
+      },
+      transitions(g) { // one shot sliding into the next, mid-wipe
+        const a = bg("sunset", 5), b = bg("mountains", 3), cut = W * .56;
+        g.drawImage(a, 0, 0); g.save(); g.beginPath(); g.moveTo(cut + 70, 0); g.lineTo(W, 0); g.lineTo(W, H); g.lineTo(cut - 70, H); g.closePath(); g.clip(); g.drawImage(b, 0, 0); g.restore();
+        g.strokeStyle = "#fff"; g.lineWidth = 6; g.beginPath(); g.moveTo(cut + 70, 0); g.lineTo(cut - 70, H); g.stroke();
+        g.fillStyle = "rgba(255,255,255,.18)"; for (let i = 0; i < 4; i++) { g.fillRect(cut - 210 + i * 18, 120 + i * 30, 120 - i * 20, 6); }
+        pill(g, "Whip pan", 24, 22, 26, "rgba(23,22,26,.75)", "#fff"); pill(g, "0.4s", W - 110, H - 64, 26, CORAL, INK);
+      },
+      filters(g) { // before and after, split by a handle
+        g.drawImage(bg("mountains", 7), 0, 0); const half = W * .5;
+        g.save(); g.beginPath(); g.rect(half, 0, W - half, H); g.clip(); g.filter = "saturate(1.7) contrast(1.15) sepia(.25) hue-rotate(-12deg)"; g.drawImage(bg("mountains", 7), 0, 0); g.filter = "none";
+        const v = g.createRadialGradient(W / 2, H / 2, H * .3, W / 2, H / 2, W * .7); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(0,0,0,.45)"); g.fillStyle = v; g.fillRect(0, 0, W, H); g.restore();
+        g.fillStyle = "#fff"; g.fillRect(half - 2, 0, 4, H); g.beginPath(); g.arc(half, H / 2, 22, 0, 7); g.fill();
+        g.fillStyle = INK; g.font = `800 18px ${F}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("‹ ›", half, H / 2 + 1); g.textAlign = "left";
+        pill(g, "Before", 24, 22, 26, "rgba(23,22,26,.75)", "#fff"); g.font = `800 26px ${F}`; const tw = g.measureText("Golden").width + 28; pill(g, "Golden", W - 24 - tw, H - 64, 26, CORAL, INK);
+      },
+      speed(g) { // slow-mo with a speed curve and a loop
+        g.drawImage(bg("city", 4), 0, 0); shade(g, .3);
+        g.globalAlpha = .28; for (let k = 3; k > 0; k--) g.drawImage(bg("city", 4 - k * .25), -k * 14, 0); g.globalAlpha = 1;
+        const x0 = 40, x1 = W - 40, yb = 300; g.fillStyle = "rgba(23,22,26,.7)"; rr(g, x0 - 16, 228, x1 - x0 + 32, 104, 16); g.fill();
+        g.strokeStyle = CORAL; g.lineWidth = 6; g.lineCap = "round"; g.beginPath();
+        for (let x = x0; x <= x1; x += 4) { const u = (x - x0) / (x1 - x0), y = yb - 46 + 40 * Math.exp(-Math.pow((u - .55) / .13, 2)); x === x0 ? g.moveTo(x, y) : g.lineTo(x, y); } g.stroke();
+        g.font = `700 16px ${F}`; g.fillStyle = "#cfcfd6"; g.textBaseline = "alphabetic"; g.fillText("1×", x0, 322); g.fillText("0.25×", x0 + (x1 - x0) * .55 - 22, 322); g.fillText("1×", x1 - 18, 322);
+        pill(g, "0.25×  Slow-mo", 24, 22, 26, CORAL, INK); pill(g, "↻ Loop", W - 150, 22, 26, "rgba(23,22,26,.75)", "#fff");
+      },
+      "my-brand"(g) { // a saved brand kit: logo, colors, font
+        g.drawImage(bg("warm", 5), 0, 0); shade(g, .45);
+        g.fillStyle = "rgba(23,22,26,.82)"; rr(g, 60, 52, W - 120, H - 104, 22); g.fill();
+        g.fillStyle = CORAL; rr(g, 92, 86, 86, 86, 22); g.fill(); g.fillStyle = INK; g.font = `800 50px ${F}`; g.textBaseline = "middle"; g.textAlign = "center"; g.fillText("Y", 135, 131); g.textAlign = "left";
+        g.fillStyle = "#fff"; g.font = `800 30px ${F}`; g.fillText("Your brand", 200, 112); g.fillStyle = "#a3a3ae"; g.font = `600 18px ${F}`; g.fillText("Saved once, used on every short", 200, 146);
+        ["#FF5A4E", "#F2B84B", "#3ECF8E", "#5B8CFF", "#F6F2EA"].forEach((c, i) => { g.fillStyle = c; g.beginPath(); g.arc(118 + i * 54, 236, 20, 0, 7); g.fill(); });
+        g.fillStyle = "#fff"; g.font = `italic 400 52px "Serif", Georgia, serif`; g.fillText("Aa", 420, 238); g.fillStyle = "#a3a3ae"; g.font = `600 15px ${F}`; g.fillText("Your font", 420, 278);
+      },
+      "every-shape"(g) { // one video in three shapes
+        g.fillStyle = "#1b1a20"; g.fillRect(0, 0, W, H); const src = bg("sea", 5, 960, 540);
+        const shapes = [["9:16", 9 / 16], ["1:1", 1], ["4:5", 4 / 5]], hh = 220, y = 56; let total = shapes.reduce((a, s) => a + hh * s[1], 0) + 2 * 34, x = (W - total) / 2;
+        shapes.forEach(([lab, r]) => { const w = hh * r, sw = 540 * r; g.save(); rr(g, x, y, w, hh, 14); g.clip(); g.drawImage(src, (960 - sw) / 2, 0, sw, 540, x, y, w, hh); g.restore();
+          g.strokeStyle = "rgba(255,255,255,.35)"; g.lineWidth = 2; rr(g, x, y, w, hh, 14); g.stroke();
+          g.font = `800 22px ${F}`; const tw = g.measureText(lab).width + 24; pill(g, lab, x + (w - tw) / 2, y + hh + 14, 22, lab === "9:16" ? CORAL : CREAM, INK, 12); x += w + 34; });
+      },
+      files(g) { // three recordings joining into one video, plus a blank start
+        g.fillStyle = "#1b1a20"; g.fillRect(0, 0, W, H); const sc = ["sunset", "city", "sea"], cw = 128, ch = 84;
+        sc.forEach((s, i) => { const x = 40 + i * (cw + 18), y = 46; g.save(); rr(g, x, y, cw, ch, 10); g.clip(); g.drawImage(bg(s, 3 + i, 320, 180), x, y, cw, ch); g.restore(); pill(g, `Clip ${i + 1}`, x + 6, y + 6, 18, "rgba(23,22,26,.75)", "#fff", 9);
+          g.strokeStyle = "rgba(255,90,78,.8)"; g.lineWidth = 3; g.beginPath(); g.moveTo(x + cw / 2, y + ch + 6); g.quadraticCurveTo(x + cw / 2, 190, 40 + 245, 214); g.stroke(); });
+        g.setLineDash([7, 6]); g.strokeStyle = "rgba(255,255,255,.45)"; g.lineWidth = 2; rr(g, W - 132, 46, 92, ch, 10); g.stroke(); g.setLineDash([]);
+        g.fillStyle = "#cfcfd6"; g.font = `800 20px ${F}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("Blank", W - 86, 88); g.textAlign = "left";
+        const ly = 222, lw = W - 80; g.fillStyle = "rgba(255,255,255,.06)"; rr(g, 40, ly, lw, 96, 14); g.fill();
+        const seg = (lw - 24) / 3; sc.forEach((s, i) => { const x = 52 + i * seg; g.save(); rr(g, x, ly + 26, seg - 6, 56, 8); g.clip(); g.drawImage(bg(s, 3 + i, 320, 180), x, ly + 26, seg - 6, 56 * (seg - 6) / 56 > 0 ? 56 : 56); g.restore(); });
+        g.fillStyle = "#fff"; g.font = `800 20px ${F}`; g.textBaseline = "alphabetic"; g.fillText("One video", 54, ly + 20);
+      },
+    };
+    const render = () => cs.forEach((c) => { try { c.width = W; c.height = H; const g = c.getContext("2d"); (D[c.dataset.thumb] || (() => g.drawImage(bg("neon", 5), 0, 0)))(g); } catch (e) {} });
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(render);
+  })();
 
   // ================= words that move
   if ($("wordsCanvas")) {
