@@ -1,0 +1,7 @@
+# Found a security problem in Cutless (the app, this website, the phone app or the license server)?
+# Please email us privately first. We reply within a few days and fix confirmed problems as fast as we can.
+Contact: mailto:support@cutlesseditor.com
+Expires: 2027-12-31T23:59:00.000Z
+Preferred-Languages: en
+Canonical: https://cutlesseditor.com/.well-known/security.txt
+Policy: https://cutlesseditor.com/legal/security/

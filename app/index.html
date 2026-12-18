@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-VPVuCanGUKyF38vhQdnugB0kSMWj50GO7RrLFc9WLKE=' https://cdn.jsdelivr.net 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; font-src 'self' data:; connect-src 'self' https: blob: data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F6F5F2" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#141416" media="(prefers-color-scheme: dark)">
@@ -94,7 +96,7 @@
 
     <section class="card" data-group="files" data-layer="Presets">
       <div class="row-between"><h2>Preset</h2><button id="save_preset" class="link">Save current</button></div>
-      <select id="preset"><option value="">Choose a preset…</option></select>
+      <select id="preset" aria-label="Preset"><option value="">Choose a preset…</option></select>
       <div class="preset-actions">
         <button id="def_preset" class="link" hidden>Make default</button>
         <button id="share_preset" class="link" hidden>Share</button>
@@ -156,7 +158,7 @@
   </footer>
 </section>
 
-<nav class="tabbar" id="tabbar">
+<nav class="tabbar" id="tabbar" aria-label="Screens">
   <button data-tab="home" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 01-1 1h-5v-6h-6v6H4a1 1 0 01-1-1z"/></svg>Home</button>
   <button data-tab="edit" class="make-tab"><span><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>Create</button>
   <button data-tab="chop"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Chop</button>
@@ -165,7 +167,7 @@
 <!-- library item sheet -->
 <div class="sheet" id="libsheet" hidden>
   <div class="sheet-body tall">
-    <div class="row-between"><h2 id="lib_title">Video</h2><button class="icon close" data-close="libsheet">✕</button></div>
+    <div class="row-between"><h2 id="lib_title">Video</h2><button class="icon close" data-close="libsheet" aria-label="Close">✕</button></div>
     <video id="lib_video" controls playsinline></video>
     <div class="row2">
       <button id="lib_share" class="primary">Save / Share</button>
@@ -177,7 +179,7 @@
 <!-- record reaction sheet -->
 <div class="sheet" id="recsheet" hidden>
   <div class="sheet-body tall">
-    <div class="row-between"><h2>Record your reaction</h2><button class="icon" id="rs_close">✕</button></div>
+    <div class="row-between"><h2>Record your reaction</h2><button class="icon" id="rs_close" aria-label="Close">✕</button></div>
     <p class="muted small">The video plays while your front camera records. Wear headphones so the video's sound doesn't double up in your mic.</p>
     <div class="rs-stage"><video id="rs_footage" playsinline></video><video id="rs_cam" playsinline muted></video><div id="rs_count"></div></div>
     <div class="row2">
@@ -200,7 +202,7 @@
 
 <div class="sheet" id="prosheet" hidden>
   <div class="sheet-body">
-    <div class="row-between"><h2>Cutless Pro</h2><button class="icon" id="pro_close">✕</button></div>
+    <div class="row-between"><h2>Cutless Pro</h2><button class="icon" id="pro_close" aria-label="Close">✕</button></div>
     <p id="pro_state" class="small muted"></p>
     <p id="pro_reason" class="pro-reason" hidden></p>
     <p class="small muted">Free keeps the basics: 9:16 framing, blurred background, word-by-word captions, two caption styles, hook text and webcam layouts. Pro adds:</p>
@@ -221,7 +223,7 @@
 
 <div class="sheet" id="settings" hidden>
   <div class="sheet-body">
-    <div class="row-between"><h2>Settings</h2><button class="icon close" data-close="settings">✕</button></div>
+    <div class="row-between"><h2>Settings</h2><button class="icon close" data-close="settings" aria-label="Close">✕</button></div>
     <h3>Where should videos be made?</h3>
     <div class="seg" id="device">
       <button data-v="pc">My PC</button>
@@ -254,7 +256,7 @@
 <!-- QR scanner -->
 <div class="sheet" id="scanner" hidden>
   <div class="sheet-body tall">
-    <div class="row-between"><h2>Scan the code on your PC</h2><button class="icon close" id="scan_close">✕</button></div>
+    <div class="row-between"><h2>Scan the code on your PC</h2><button class="icon close" id="scan_close" aria-label="Close">✕</button></div>
     <video id="scan_video" playsinline muted></video>
     <p class="muted small">Hold your phone so the QR code fills the box.</p>
   </div>
@@ -266,13 +268,14 @@
     <h2>Welcome to Cutless</h2>
     <p class="muted">Make vertical shorts with captions. Where should videos be made?</p>
     <button id="w_pc" class="primary">Pair with my PC (best quality)</button>
-    <p class="muted small">Get the free desktop app at <a href="../" style="color:var(--accent)">Cutless website</a>, open it, click 📱 Phone, and scan the code.</p>
+    <p class="muted small">Get the free desktop app at <a href="../" class="inline-link">Cutless website</a>, open it, click 📱 Phone, and scan the code.</p>
     <button id="w_phone" class="secondary">Use this phone only</button>
     <div id="install_hint" class="hint" hidden></div>
   </div>
 </div>
 
-<div id="toast" hidden></div>
+<div id="toast" hidden aria-hidden="true"></div>
+<div id="sr_live" class="sr-only" role="status" aria-live="polite"></div>
 
 <!-- caption review -->
 <div class="sheet" id="review" hidden>
@@ -294,7 +297,7 @@
 <!-- result -->
 <div class="sheet" id="result" hidden>
   <div class="sheet-body tall">
-    <div class="row-between"><h2>Your video</h2><button class="icon close" data-close="result">✕</button></div>
+    <div class="row-between"><h2>Your video</h2><button class="icon close" data-close="result" aria-label="Close">✕</button></div>
     <video id="result_video" controls playsinline></video>
     <div class="row2">
       <button id="share" class="primary">Save / Share</button>
@@ -303,6 +306,7 @@
   </div>
 </div>
 
+<script src="a11y.js" defer></script>
 <script type="module" src="app.js"></script>
 </body>
 </html>

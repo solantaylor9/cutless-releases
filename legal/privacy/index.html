@@ -18,9 +18,9 @@
 <link rel="preload" href="../../assets/fonts/PlusJakartaSans.ttf" as="font" type="font/ttf" crossorigin>
 <script>try{history.scrollRestoration="manual"}catch(e){}</script>
 <script>try{var t=localStorage.getItem("cutless_theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");document.querySelector('meta[name="theme-color"]').content="#141416"}}catch(e){}</script>
-<link rel="stylesheet" href="../../assets/site.css?v=20">
+<link rel="stylesheet" href="../../assets/site.css?v=21">
 
-<script src="../../assets/site.js?v=20" defer></script>
+<script src="../../assets/site.js?v=21" defer></script>
 </head>
 <body class="page-legal">
 <a class="skip" href="#main">Skip to content</a>
@@ -36,12 +36,12 @@
   </div>
 </header>
 <main id="main">
-<section class="page-head"><div class="wrap"><p class="eyebrow">Legal</p><h1 class="split">Privacy <i>policy.</i></h1><p class="lead">Last updated December 16, 2026</p></div></section>
+<section class="page-head"><div class="wrap"><p class="eyebrow">Legal</p><h1 class="split">Privacy <i>policy.</i></h1><p class="lead">Last updated December 18, 2026</p></div></section>
 <div class="prose">
   <p class="callout-big"><b>The short version:</b> Cutless makes your videos on your own computer. Your videos, your voice and your captions never get uploaded to us. We only keep what we need to run your Pro account, and we never sell your data.</p>
 
   <h2>Who we are</h2>
-  <p>Cutless is made by <b data-cfg="legalName">[your legal name]</b> ("we", "us"), <span data-cfg="address">[your address]</span> <span data-cfg="zip">[ZIP code]</span>. We are the controller of the personal data described here. For anything about your privacy, email <a data-cfg="supportEmail" href="#">[support email]</a>.</p>
+  <p>Cutless is made by <b data-cfg="legalName">[your legal name]</b> ("we", "us")<span data-if="address">, <span data-cfg="address">[your address]</span> <span data-cfg="zip">[ZIP code]</span></span>. We are the controller of the personal data described here. For anything about your privacy, email <a data-cfg="supportEmail" href="#">[support email]</a>.</p>
 
   <h2>What never leaves your computer</h2>
   <p>Your videos, the speech in them, the captions made from it, your camera, and your projects. Speech recognition runs on your PC. The phone app connects straight to Cutless on your own PC through a private link that you start by scanning a QR code.</p>
@@ -52,7 +52,7 @@
     <li><b>Your plan</b>: whether you have Pro, monthly or yearly, and until when. <i>Basis: contract.</i></li>
     <li><b>Your computers</b>: the name you see on the account page (like "GAMING-PC"), when it was last seen, and a scrambled ID made on your PC so Pro can be limited to 2 computers. The real hardware ID never leaves your PC. <i>Basis: contract.</i></li>
     <li><b>Security records</b>: the IP address and country of sign-ins and Pro activations, so we can spot stolen or shared accounts. Sign-in codes are stored scrambled and expire after 10 minutes. <i>Basis: our legitimate interest in keeping accounts and payments safe.</i></li>
-    <li><b>Feedback you choose to send</b>: your answer and your app version. It's always optional. <i>Basis: your consent.</i></li>
+    <li><b>Feedback you choose to send</b>: your answer, your app version, your Windows version and which editor you used. It's always optional. <i>Basis: your consent.</i></li>
     <li><b>Messages you send us</b>, so we can reply. <i>Basis: legitimate interest in helping you.</i></li>
   </ul>
   <p>If you only use the Free plan and never sign in, we don't collect any of the account details above.</p>
@@ -63,7 +63,9 @@
   <h2>The app</h2>
   <ul>
     <li><b>Update checks.</b> The app asks GitHub whether a newer version is out. This shares your IP address with GitHub, like any download.</li>
-    <li><b>First-time downloads.</b> The first time you make captions, the app downloads the speech recognition model it needs.</li>
+    <li><b>Speech models.</b> The first time you make captions, the app downloads the speech recognition model it needs (Whisper or Parakeet) from Hugging Face. This shares your IP address with Hugging Face, like any download.</li>
+    <li><b>Faster captions on NVIDIA cards.</b> If you turn this on, the app downloads NVIDIA's files from PyPI (the Python Package Index), which sees your IP address like any download.</li>
+    <li><b>Phone link.</b> When your phone is paired, Cutless on your PC opens a temporary private link through Cloudflare, and posts that link's address to ntfy.sh, a free notification relay, under a hard-to-guess name made from your pairing code. That's how your phone finds your PC again after the address changes. Nothing else is sent to ntfy.sh, and your videos go straight between your phone and your PC.</li>
   </ul>
 
   <h2>Cookies and this website</h2>
@@ -74,6 +76,7 @@
   <ul>
     <li><b>Paddle</b>, our reseller and Merchant of Record, for payments, tax and receipts;</li>
     <li><b>service providers</b> that run Cutless for us: Cloudflare (our account server and the phone link), Resend (to email your sign-in codes) and GitHub (website and downloads);</li>
+    <li><b>download and relay services</b> the app contacts directly, which see your IP address: Hugging Face and PyPI (speech models and NVIDIA files) and ntfy.sh (the phone link);</li>
     <li><b>professional advisers</b>, like accountants or lawyers, when we need their help;</li>
     <li><b>authorities</b>, when the law requires it.</li>
   </ul>
@@ -104,9 +107,9 @@
         <div>Turn any video into shorts people watch. Made by a small creator, for creators.</div>
         <div class="paddle-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>Payments are handled securely by <b>Paddle</b>, our reseller and Merchant of Record. Cutless never stores your card information.</span></div>
       </div>
-      <div><h4>Product</h4><a href="../../index.html">Home</a><a href="../../features/index.html">Features</a><a href="../../features/index.html#requirements">System requirements</a><a href="../../pricing/index.html">Pricing</a><a href="../../app/index.html">Phone app</a><a href="../../studio/index.html">Studio (coming soon)</a><a data-dl href="#">Download</a></div>
-      <div><h4>Your account</h4><a href="../../account/index.html">Sign in</a><a href="../../account/index.html">Manage Pro and billing</a><a href="../../help/index.html">Help</a><a href="../../help/index.html#install">Installing on Windows</a></div>
-      <div><h4>Legal</h4><a href="../../legal/terms/index.html">Terms</a><a href="../../legal/privacy/index.html">Privacy</a><a href="../../legal/refunds/index.html">Refunds</a></div>
+      <div><h2 class="foot-h">Product</h2><a href="../../index.html">Home</a><a href="../../features/index.html">Features</a><a href="../../features/index.html#requirements">System requirements</a><a href="../../pricing/index.html">Pricing</a><a href="../../app/index.html">Phone app</a><a href="../../studio/index.html">Studio (coming soon)</a><a data-dl href="#">Download</a></div>
+      <div><h2 class="foot-h">Your account</h2><a href="../../account/index.html">Sign in</a><a href="../../account/index.html">Manage Pro and billing</a><a href="../../help/index.html">Help</a><a href="../../help/index.html#install">Installing on Windows</a></div>
+      <div><h2 class="foot-h">Legal</h2><a href="../../legal/terms/index.html">Terms</a><a href="../../legal/privacy/index.html">Privacy</a><a href="../../legal/refunds/index.html">Refunds</a><a href="../../legal/open-source/index.html">Open source</a><a href="../../legal/accessibility/index.html">Accessibility</a><a href="../../legal/security/index.html">Security</a></div>
     </div>
     <div class="foot-bottom"><span>© <span data-year></span> <span data-cfg="legalName">[your legal name]</span>. Cutless is free to use, with an optional Pro plan.</span>
       <span>Speech recognition by Whisper. Video by FFmpeg.</span></div>

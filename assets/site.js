@@ -5,7 +5,9 @@ const SITE = {
   // Shown in the Terms, Privacy and Refunds pages and the footer. Must match the name on your Paddle account.
   legalName: "Solan Taylor",
   supportEmail: "support@cutlesseditor.com",
-  address: "2255 Cutter Dr, Gastonia, NC",   // business or mailing address for the Terms and Privacy pages (Paddle asks for one)
+  // Mailing address shown in the Terms and Privacy pages. Use a PO box or virtual mailbox instead of a home address.
+  // Leave address blank ("") to hide it: the pages then give only the support email.
+  address: "2255 Cutter Dr, Gastonia, NC",
   zip: "28054",
   // Prices (keep in step with Paddle and server/README.md)
   prices: { month: 5.99, year: 57 },
@@ -19,8 +21,40 @@ const SITE = {
   const root = document.documentElement;
   root.classList.remove("no-js");
   const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  // Motion: follows the system "reduce motion" setting, and the Pause animations button in the nav can stop
+  // every looping animation on the site (WCAG 2.2.2). REDUCED_MOTION is live, so loops check it each tick.
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  window.REDUCED_MOTION = reduce;
+  let still = reduce;
+  try { const m = localStorage.getItem("cutless_motion"); if (m === "off") still = true; else if (m === "on") still = false; } catch {}
+  root.classList.toggle("still", still);
+  try { root.classList.toggle("still-user", localStorage.getItem("cutless_motion") === "off"); } catch {}
+  // MOTION_PAUSED: the visitor pressed Pause, which also stops the hero demo that plays even with reduce motion on
+  Object.defineProperty(window, "MOTION_PAUSED", { configurable: true, get: () => root.classList.contains("still-user") });
+  Object.defineProperty(window, "REDUCED_MOTION", { configurable: true, get: () => root.classList.contains("still") });
+  document.querySelectorAll(".nav-end").forEach((end) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "icon-btn motion-btn";
+    const paint = () => {
+      const off = root.classList.contains("still");
+      b.setAttribute("aria-pressed", String(off));
+      b.setAttribute("aria-label", "Pause animations");
+      b.title = off ? "Animations paused. Click to play them" : "Pause animations";
+      b.innerHTML = off
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1"/><rect x="13.5" y="5" width="4" height="14" rx="1"/></svg>';
+    };
+    paint();
+    b.addEventListener("click", () => {
+      const off = !root.classList.contains("still");
+      root.classList.toggle("still", off);
+      root.classList.toggle("still-user", off);
+      try { localStorage.setItem("cutless_motion", off ? "off" : "on"); } catch {}
+      document.querySelectorAll(".motion-btn").forEach((x) => x._paint && x._paint());
+      dispatchEvent(new CustomEvent("cutless-motion", { detail: { paused: off } }));
+    });
+    b._paint = paint;
+    end.prepend(b);
+  });
 
   // ---- theme toggle (the head snippet already set the class before paint)
   $$("[data-theme-toggle]").forEach((b) => b.addEventListener("click", () => {
@@ -35,8 +69,17 @@ const SITE = {
   if (nav) {
     const onScroll = () => nav.classList.toggle("scrolled", scrollY > 8);
     addEventListener("scroll", onScroll, { passive: true }); onScroll();
-    nav.querySelector(".menu-btn")?.addEventListener("click", () => nav.classList.toggle("open"));
-    $$(".nav-links a", nav).forEach((a) => a.addEventListener("click", () => nav.classList.remove("open")));
+    const menu = nav.querySelector(".menu-btn");
+    if (menu) {
+      menu.setAttribute("aria-expanded", "false");
+      const links = nav.querySelector(".nav-links");
+      if (links) { links.id = links.id || "nav-links"; menu.setAttribute("aria-controls", links.id); }
+      menu.addEventListener("click", () => menu.setAttribute("aria-expanded", String(nav.classList.toggle("open"))));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && nav.classList.contains("open")) { nav.classList.remove("open"); menu.setAttribute("aria-expanded", "false"); menu.focus(); }
+      });
+    }
+    $$(".nav-links a", nav).forEach((a) => a.addEventListener("click", () => { nav.classList.remove("open"); menu?.setAttribute("aria-expanded", "false"); }));
     // every page opens at the top; a nav link to the page you are on scrolls back to the top
     const top = () => { if (!location.hash) scrollTo(0, 0); };
     top(); addEventListener("load", top); addEventListener("pageshow", top);
@@ -131,6 +174,8 @@ const SITE = {
     if (v) { el.textContent = v; if (el.tagName === "A" && el.dataset.cfg === "supportEmail") el.href = "mailto:" + v; }
     else { el.classList.add("fill-me"); }
   });
+  // a part that only makes sense with a setting (like the mailing address) disappears when that setting is blank
+  $$("[data-if]").forEach((el) => { if (!SITE[el.dataset.if]) el.hidden = true; });
   $$("[data-year]").forEach((el) => el.textContent = new Date().getFullYear());
 })();
 

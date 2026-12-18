@@ -101,7 +101,7 @@
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     players.forEach((p) => {
-      if (!p.visible || p.paused) return;
+      if (!p.visible || p.paused || (window.REDUCED_MOTION && (!p.always || window.MOTION_PAUSED))) return;
       p.t += dt * p.speed;
       p.draw();
     });
@@ -112,7 +112,7 @@
   // Scenes.play(canvas, "sunset") → { kind, speed, t, paused, draw(), stop() }
   // The scene is drawn in a logical space whose long side is 1920, so it looks the same at any size.
   function play(canvas, kind, opts = {}) {
-    const p = { kind, speed: opts.speed ?? 1, t: opts.t ?? Math.random() * 20, paused: false, visible: true, after: opts.after };
+    const p = { kind, speed: opts.speed ?? 1, t: opts.t ?? Math.random() * 20, paused: false, visible: true, after: opts.after, always: !!opts.always };
     const g = canvas.getContext("2d");
     const fit = () => {
       const dpr = Math.min(2, devicePixelRatio || 1), r = canvas.getBoundingClientRect();
@@ -126,7 +126,6 @@
     p.stop = () => players.delete(p);
     new ResizeObserver(p.fit).observe(canvas);
     canvas._p = p; vis.observe(canvas); fit();
-    if (window.REDUCED_MOTION && !opts.always) p.paused = true;
     players.add(p); p.draw();
     return p;
   }

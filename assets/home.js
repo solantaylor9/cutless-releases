@@ -38,6 +38,7 @@
     }
     pick(0);
     setInterval(() => {
+      if (window.MOTION_PAUSED) return;
       cap.show(wi % cap.words.length); wi++;
       if (wi >= cap.words.length + 4) { wi = 0; if (performance.now() - lastUser > 9000) pick((cur + 1) % MOMENTS.length); }
     }, 330);
@@ -270,7 +271,7 @@
   if ($("wordsCanvas")) {
     Scenes.play($("wordsCanvas"), "neon");
     const cap = new Caption($("wordsCap"), words("every word lands right when you say it"), "bold");
-    let i = 0; setInterval(() => { cap.show(i % cap.words.length); i = (i + 1) % (cap.words.length + 3); }, 340);
+    let i = 0; cap.show(0); setInterval(() => { if (REDUCED_MOTION) return; cap.show(i % cap.words.length); i = (i + 1) % (cap.words.length + 3); }, 340);
     chipGroup($("styleChips"), (v, k) => { cap.set(v); $("styleCount").textContent = `CAPTION LOOKS · ${k + 1} OF 5`; });
   }
 
@@ -280,7 +281,8 @@
     const A = Scenes.play($("transA"), "sunset"), B = Scenes.play($("transB"), "sunset");
     const seq = ["sunset", "neon", "mountains", "sea", "city"];
     let k = 0, kind = "slide", timer;
-    const run = () => {
+    const run = (force) => {
+      if (REDUCED_MOTION && force !== true) return;
       const next = seq[++k % seq.length];
       scr.className = "scr trans-scr"; void scr.offsetWidth;
       B.kind = next; B.draw(); scr.classList.add("go-" + kind);
@@ -289,7 +291,7 @@
     let loop = setInterval(run, 3800);
     chipGroup($("transChips"), (v, i) => {
       kind = v; $("transCount").textContent = `TRANSITIONS · ${[1, 9, 16, 5, 4, 7, 14][i]} OF 21`;
-      clearInterval(loop); run(); loop = setInterval(run, 3800);
+      clearInterval(loop); run(true); loop = setInterval(run, 3800);
     });
   }
 
@@ -310,7 +312,9 @@
       c.orig = el.classList[1]; return c;
     });
     let i = 0, timers = [], touched = false;
+    caps.forEach((c) => c.show(0));
     setInterval(() => {
+      if (REDUCED_MOTION) return;
       caps.forEach((c) => c.show(i % c.words.length));
       phones.forEach((p) => p.querySelector(".b-prog i").style.width = ((i % 8) / 7 * 100) + "%");   // progress bars fill as the words play
       i = (i + 1) % 8;

@@ -18,9 +18,9 @@
 <link rel="preload" href="../assets/fonts/PlusJakartaSans.ttf" as="font" type="font/ttf" crossorigin>
 <script>try{history.scrollRestoration="manual"}catch(e){}</script>
 <script>try{var t=localStorage.getItem("cutless_theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");document.querySelector('meta[name="theme-color"]').content="#141416"}}catch(e){}</script>
-<link rel="stylesheet" href="../assets/site.css?v=20"><link rel="stylesheet" href="../assets/account.css?v=20">
+<link rel="stylesheet" href="../assets/site.css?v=21"><link rel="stylesheet" href="../assets/account.css?v=21">
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js" defer></script>
-<script src="../assets/site.js?v=20" defer></script><script src="../assets/account.js?v=20" defer></script>
+<script src="../assets/site.js?v=21" defer></script><script src="../assets/account.js?v=21" defer></script>
 </head>
 <body class="page-account">
 <a class="skip" href="#main">Skip to content</a>
@@ -45,6 +45,17 @@
 </section>
 
 <section class="wrap acct">
+  <!-- ======== "Not you?" link from the new-computer email -->
+  <div class="card linkcard" id="removecard" hidden>
+    <div class="lc-ico">🛡️</div>
+    <div class="grow">
+      <h3>Remove this computer from your Pro?</h3>
+      <p>Computer: <b id="rmname"></b> <span class="muted" id="rmwhen"></span></p>
+      <p class="muted small">This signs that computer out of Pro and signs you out everywhere on this website, in case someone else got in. Then sign in again with a code from your email.</p>
+      <div class="row"><button class="btn main" id="rmyes">Remove it and sign out everywhere</button><button class="btn" id="rmno">Keep it</button></div>
+      <div class="msg" id="msg4" role="status"></div>
+    </div>
+  </div>
   <!-- ======== signed out -->
   <div class="signed-out" id="signin">
     <div class="card signin-card soon-card rv" id="soonCard" hidden>
@@ -66,8 +77,12 @@
         <button class="btn main block" id="verify">Sign in</button>
         <div class="row"><button class="linkish" id="resend">Send a new code</button><button class="linkish" id="changeEmail">Use a different email</button></div>
       </div>
+      <div id="pkBox" hidden>
+        <div class="or-line muted small">or</div>
+        <button class="btn block" id="pkSignin">Sign in with a passkey</button>
+      </div>
       <div class="msg" id="msg1" role="status"></div>
-      <p class="fine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>We only use your email to sign you in and send receipts. <a href="../legal/privacy/index.html">Privacy</a></span></p>
+      <p class="fine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>We only use your email to sign you in and send receipts. By signing in you agree to the <a href="../legal/terms/index.html">Terms</a> and <a href="../legal/privacy/index.html">Privacy Policy</a>.</span></p>
     </div>
     <div class="can rv" style="--d:120ms">
       <h3>Here you can</h3>
@@ -91,7 +106,8 @@
         <h3>Connect this computer to Pro?</h3>
         <p>Computer: <b id="linkname"></b> <span class="muted" id="linkwhere"></span></p>
         <p>Code: <b id="linkcode" class="mono big-code"></b> <span class="muted">Make sure it matches the code in the app.</span></p>
-        <p class="muted small">Only approve a code you started yourself, on your own computer, just now.</p>
+        <p class="muted small">Only approve a code you started yourself, on your own computer, just now. If someone sent you this link, press Not me.</p>
+        <p class="msg bad" id="linkwarn" hidden></p>
         <div class="row"><button class="btn main" id="linkyes">Approve this computer</button><button class="btn" id="linkno">Not me</button></div>
         <div class="msg" id="msg3" role="status"></div>
       </div>
@@ -116,6 +132,7 @@
           <ul class="trust-list">
             <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg> Secure checkout by Paddle</li><li>✓ 14-day money-back guarantee</li><li>✓ Cancel anytime, right here</li>
           </ul>
+          <p class="muted small" id="buyTerms">Pro renews automatically every month or year, at the price shown plus any tax, until you cancel. You can cancel anytime here, and Pro keeps working until the end of the period you paid for. By getting Pro you agree to the <a href="../legal/terms/index.html">Terms</a> and <a href="../legal/refunds/index.html">Refund policy</a>, and to Paddle's buyer terms.</p>
         </div>
         <div class="msg" id="msg2" role="status"></div>
       </div>
@@ -139,6 +156,19 @@
         <p class="muted small">Pro works on up to <b id="max">2</b> computers, and keeps working offline until your paid time runs out.</p>
       </div>
 
+      <!-- security -->
+      <div class="card sec-card" id="secCard">
+        <div class="pc-top"><span class="label">Security</span></div>
+        <div id="pkSection" hidden>
+          <p class="muted small"><b>Passkeys</b> sign you in with Face ID, a fingerprint or Windows Hello, without an emailed code.</p>
+          <div id="pkList"></div>
+          <button class="btn small" id="pkAdd">Add a passkey</button>
+        </div>
+        <p class="muted small" style="margin-top:14px"><b>Where you're signed in</b></p>
+        <div id="sessList"></div>
+        <button class="btn small" id="outAll">Sign out everywhere</button>
+        <div class="msg" id="msg5" role="status"></div>
+      </div>
       <!-- help -->
       <div class="card help-card">
         <span class="label">Need a hand?</span>
@@ -180,9 +210,9 @@
         <div>Turn any video into shorts people watch. Made by a small creator, for creators.</div>
         <div class="paddle-note"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10.5" width="16" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg><span>Payments are handled securely by <b>Paddle</b>, our reseller and Merchant of Record. Cutless never stores your card information.</span></div>
       </div>
-      <div><h4>Product</h4><a href="../index.html">Home</a><a href="../features/index.html">Features</a><a href="../features/index.html#requirements">System requirements</a><a href="../pricing/index.html">Pricing</a><a href="../app/index.html">Phone app</a><a href="../studio/index.html">Studio (coming soon)</a><a data-dl href="#">Download</a></div>
-      <div><h4>Your account</h4><a href="../account/index.html">Sign in</a><a href="../account/index.html">Manage Pro and billing</a><a href="../help/index.html">Help</a><a href="../help/index.html#install">Installing on Windows</a></div>
-      <div><h4>Legal</h4><a href="../legal/terms/index.html">Terms</a><a href="../legal/privacy/index.html">Privacy</a><a href="../legal/refunds/index.html">Refunds</a></div>
+      <div><h2 class="foot-h">Product</h2><a href="../index.html">Home</a><a href="../features/index.html">Features</a><a href="../features/index.html#requirements">System requirements</a><a href="../pricing/index.html">Pricing</a><a href="../app/index.html">Phone app</a><a href="../studio/index.html">Studio (coming soon)</a><a data-dl href="#">Download</a></div>
+      <div><h2 class="foot-h">Your account</h2><a href="../account/index.html">Sign in</a><a href="../account/index.html">Manage Pro and billing</a><a href="../help/index.html">Help</a><a href="../help/index.html#install">Installing on Windows</a></div>
+      <div><h2 class="foot-h">Legal</h2><a href="../legal/terms/index.html">Terms</a><a href="../legal/privacy/index.html">Privacy</a><a href="../legal/refunds/index.html">Refunds</a><a href="../legal/open-source/index.html">Open source</a><a href="../legal/accessibility/index.html">Accessibility</a><a href="../legal/security/index.html">Security</a></div>
     </div>
     <div class="foot-bottom"><span>© <span data-year></span> <span data-cfg="legalName">[your legal name]</span>. Cutless is free to use, with an optional Pro plan.</span>
       <span>Speech recognition by Whisper. Video by FFmpeg.</span></div>

@@ -90,7 +90,7 @@ h1 i, h2 i { font-size: 1.16em; line-height: .9; }
 
 .chip { display: inline-flex; align-items: center; gap: 8px; background: var(--card); color: var(--text); font-weight: 700; font-size: 15px; padding: 9px 16px;
   border-radius: 999px; box-shadow: 0 6px 16px rgba(60,30,20,.08), inset 0 0 0 1.5px var(--line); white-space: nowrap; border: 0; }
-.chip b { color: var(--accent-deep); }
+.chip b { color: var(--soft-text); }
 button.chip { cursor: pointer; transition: transform .25s var(--spring), box-shadow .2s, background .2s, color .2s; }
 button.chip:hover { transform: translateY(-2px); }
 button.chip.on { background: var(--ink); color: var(--cream); box-shadow: 0 8px 20px rgba(23,22,26,.25); }
@@ -179,7 +179,7 @@ section { position: relative; }
 /* ---------- footer */
 footer { border-top: 1px solid var(--line); padding: 60px 0 50px; margin-top: 40px; font-size: 15px; color: var(--muted); }
 .foot { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: 30px; }
-.foot h4 { margin: 0 0 12px; color: var(--text); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
+.foot h2.foot-h { margin: 0 0 12px; color: var(--text); font-size: 14px; letter-spacing: .06em; text-transform: uppercase; }
 .foot a { display: block; text-decoration: none; padding: 3px 0; }
 .foot a:hover { color: var(--text); }
 .foot .brand { color: var(--text); margin-bottom: 12px; }
@@ -233,3 +233,9 @@ details.faq .a p { margin: 0 0 10px; }
 footer { margin-top: 10px; }
 @media (max-width: 700px) { .sec { padding: 40px 0; } .sec-head { margin-bottom: 26px; } .page-head { padding: 36px 0 16px; } }
 .prose b.fill-me, b.fill-me, .fill-me { color: #5a3d00 !important; }
+
+/* ---------- accessibility */
+.sr-only { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+/* Pause animations (nav button) or the system reduce-motion setting: stop every looping CSS animation */
+:root.still *, :root.still *::before, :root.still *::after { animation-play-state: paused !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
+:root.still { scroll-behavior: auto; }

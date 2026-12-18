@@ -29,6 +29,8 @@
   let plan = params.get("plan") === "year" ? "year" : "month";
   const plan0 = params.get("plan");
   let linkCode = (params.get("link") || "").toUpperCase();
+  let linkElsewhere = false;
+  const removeToken = params.get("remove") || "";
   let human = null;
   if (PREVIEW) $("demoTag").hidden = false;
 
@@ -65,6 +67,11 @@
       if (path === "/portal") return { error: "Preview: on the real site this opens Paddle's billing page, where you can change your card, switch plans, cancel and download invoices." };
       if (path === "/devices/remove") { SAMPLE.devices = SAMPLE.devices.filter((d) => d.id !== body.device); return { account: SAMPLE }; }
       if (path === "/link/info") return { name: "NEW-PC", country: "US" };
+      if (path === "/sessions") return { sessions: [{ id: "a", current: true, agent: "Chrome on Windows", country: "US", how: "code", last_used: nowS }, { id: "b", agent: "Safari on iPhone", country: "US", how: "passkey", last_used: nowS - 7200 }], passkeys: [] };
+      if (path === "/sessions/end") return { ok: true };
+      if (path === "/devices/remove-info") return { name: "NEW-PC", added: nowS - 600, removed: false };
+      if (path === "/devices/remove-link") return { ok: true };
+      if (path.startsWith("/passkey/")) return { error: "Preview: passkeys work on the live site." };
       if (path === "/link/approve") { SAMPLE.devices = SAMPLE.devices.slice(0, 1).concat({ id: "c", name: "NEW-PC", last_seen: nowS }); return { account: SAMPLE }; }
       return { account: SAMPLE };
     }
@@ -141,13 +148,24 @@
     if (r.error) { $("linkname").textContent = "-"; $("linkyes").hidden = true; return say($("msg3"), r.error, "bad"); }
     $("linkname").textContent = r.name;
     $("linkwhere").textContent = r.country ? "(" + r.country + ")" : "";
+    linkElsewhere = false;
+    $("linkwarn").hidden = !r.elsewhere;
+    if (r.elsewhere) $("linkwarn").textContent = `Careful: this computer is in ${r.country}, but you're in ${r.your_country}. ` +
+      "Unless you're using a VPN or remote desktop, someone else may be trying to use your Pro. If so, press Not me.";
     $("linkcode").textContent = linkCode.replace(/^(.{4})-?(.{4})$/, "$1-$2");
   }
   $("linkno").onclick = () => { linkCode = ""; history.replaceState(null, "", location.pathname); $("linkcard").hidden = true; };
   $("linkyes").onclick = async () => {
     $("linkyes").disabled = true;
-    const r = await api("/link/approve", { session, code: linkCode });
+    const r = await api("/link/approve", { session, code: linkCode, elsewhere_ok: linkElsewhere });
     $("linkyes").disabled = false;
+    if (r.elsewhere) {           // the server wants a second, deliberate yes for a computer in another country
+      linkElsewhere = true;
+      $("linkwarn").hidden = false;
+      $("linkwarn").textContent = r.error;
+      $("linkyes").textContent = "It's mine, approve anyway";
+      return;
+    }
     if (r.account) show(r.account);
     if (r.error) return say($("msg3"), r.error + (r.full ? " Sign one out below, then click Approve again." : r.need_pro ? " Pick a plan below, then click Approve again." : ""), "bad");
     say($("msg3"), "Done! Go back to Cutless: Pro turns on there in a few seconds.", "ok");
@@ -156,13 +174,113 @@
     history.replaceState(null, "", location.pathname);
   };
 
+  // ---- passkeys + where you're signed in
+  const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  const unb64u = (t) => Uint8Array.from(atob(t.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (t.length % 4)) % 4)), (c) => c.charCodeAt(0));
+  // passkeys belong to cutlesseditor.com, so they're offered there (and in the preview) only
+  const PASSKEYS = !!window.PublicKeyCredential && (DEMO || /(^|\.)cutlesseditor\.com$/.test(location.hostname));
+  $("pkBox").hidden = !PASSKEYS;
+  $("pkSection").hidden = !PASSKEYS;
+
+  $("pkSignin").onclick = async () => {
+    say($("msg1"), "");
+    const o = await api("/passkey/login/options", {});
+    if (o.error) return say($("msg1"), o.error, "bad");
+    let c;
+    try {
+      c = await navigator.credentials.get({ publicKey: { ...o.publicKey, challenge: unb64u(o.publicKey.challenge) } });
+    } catch { return say($("msg1"), "No passkey was used. Try again, or sign in with an emailed code.", "bad"); }
+    const r = await api("/passkey/login", { credential: { id: c.id, response: {
+      clientDataJSON: b64u(c.response.clientDataJSON), authenticatorData: b64u(c.response.authenticatorData),
+      signature: b64u(c.response.signature), userHandle: c.response.userHandle ? b64u(c.response.userHandle) : "" } } });
+    if (r.error) return say($("msg1"), r.error, "bad");
+    session = r.session; store.set(session);
+    show(r.account); showSecurity(); showLink();
+  };
+
+  $("pkAdd").onclick = async () => {
+    say($("msg5"), "");
+    const o = await api("/passkey/register/options", { session });
+    if (o.error) return say($("msg5"), o.error, "bad");
+    const pk = o.publicKey;
+    let c;
+    try {
+      c = await navigator.credentials.create({ publicKey: { ...pk, challenge: unb64u(pk.challenge),
+        user: { ...pk.user, id: unb64u(pk.user.id) },
+        excludeCredentials: (pk.excludeCredentials || []).map((x) => ({ ...x, id: unb64u(x.id) })) } });
+    } catch { return say($("msg5"), "The passkey wasn't made. If this device already has one for Cutless, you're all set.", "bad"); }
+    const r = await api("/passkey/register", { session, credential: { id: c.id, response: {
+      clientDataJSON: b64u(c.response.clientDataJSON), attestationObject: b64u(c.response.attestationObject) } } });
+    if (r.error) return say($("msg5"), r.error, "bad");
+    say($("msg5"), "Passkey added. Next time, press Sign in with a passkey.", "ok");
+    showSecurity();
+  };
+
+  function secRow(title, sub, button) {
+    const row = document.createElement("div"); row.className = "dev";
+    const t = document.createElement("span"); t.className = "grow";
+    const b = document.createElement("b"); b.textContent = title;
+    const sm = document.createElement("small"); sm.className = "muted"; sm.textContent = sub;
+    t.append(b, document.createElement("br"), sm);
+    row.append(t);
+    if (button) row.append(button);
+    return row;
+  }
+  function smallBtn(text, fn) { const b = document.createElement("button"); b.className = "btn small"; b.textContent = text; b.onclick = fn; return b; }
+
+  async function showSecurity() {
+    if (!session) return;
+    const r = await api("/sessions", { session });
+    if (r.error) return;
+    $("sessList").replaceChildren(...(r.sessions || []).map((x) => secRow(
+      (x.agent || "Browser") + (x.current ? " (this one)" : ""),
+      [x.country, x.how === "passkey" ? "passkey" : "email code", "active " + ago(x.last_used)].filter(Boolean).join(" · "),
+      x.current ? null : smallBtn("Sign out", async () => { await api("/sessions/end", { session, id: x.id }); showSecurity(); }))));
+    $("pkList").replaceChildren(...(r.passkeys || []).map((k) => secRow(k.name || "Passkey",
+      "added " + date(k.created) + (k.last_used ? " · used " + ago(k.last_used) : ""),
+      smallBtn("Remove", async () => { if (!confirm("Remove this passkey? You can still sign in with an emailed code.")) return;
+        await api("/passkey/remove", { session, id: k.id }); showSecurity(); }))));
+  }
+
+  $("outAll").onclick = async () => {
+    if (!confirm("Sign out everywhere? Every browser signed in to your Cutless account is signed out, this one too. Your computers keep Pro.")) return;
+    await api("/sessions/end", { session, all: true });
+    session = ""; store.set(""); show();
+    say($("msg1"), "Signed out everywhere.", "ok");
+  };
+
+  // ---- "Not you? Remove it" link from the new-computer email
+  async function showRemove() {
+    if (!removeToken) return;
+    const r = await api("/devices/remove-info", { t: removeToken });
+    $("removecard").hidden = false;
+    if (r.error) { $("rmyes").hidden = true; $("rmno").hidden = true; return say($("msg4"), r.error, "bad"); }
+    $("rmname").textContent = r.name;
+    $("rmwhen").textContent = r.added ? "(added " + ago(r.added) + ")" : "";
+    if (r.removed) { $("rmyes").hidden = true; say($("msg4"), "That computer is already signed out.", "ok"); }
+  }
+  const clearRemove = () => { history.replaceState(null, "", location.pathname); };
+  $("rmno").onclick = () => { $("removecard").hidden = true; clearRemove(); };
+  $("rmyes").onclick = async () => {
+    $("rmyes").disabled = true;
+    const r = await api("/devices/remove-link", { t: removeToken });
+    $("rmyes").disabled = false;
+    if (r.error) return say($("msg4"), r.error, "bad");
+    $("rmyes").hidden = $("rmno").hidden = true;
+    session = ""; store.set(""); show();
+    clearRemove();
+    say($("msg4"), "Done. That computer no longer has Pro, and everyone was signed out. Sign in again to check your computers.", "ok");
+  };
+
   async function load() {
     if (plan === "year") $("planSeg").querySelector('[data-v="year"]').click();
+    showRemove();
     if (!session) return show();
     const r = await api("/account", { session });
     if (r.account) show(r.account);
     if (r.account && plan0 && !r.account.pro) say($("msg2"), "Pick monthly or yearly, then Get Pro to check out.");
     showLink();
+    showSecurity();
   }
 
   async function sendCode() {
@@ -193,6 +311,7 @@
     show(r.account);
     if (plan0 && !r.account.pro) say($("msg2"), "Pick monthly or yearly, then Get Pro to check out.");
     showLink();
+    showSecurity();
   };
   $("checkout").onclick = async () => {
     const b = $("checkout");
@@ -211,6 +330,7 @@
     if (r.url && /^https:\/\/([a-z0-9-]+\.)*paddle\.(com|net)\//i.test(r.url)) location.href = r.url; else say($("msg2"), r.error || "Couldn't open that page.", DEMO ? "" : "bad");
   };
   $("out").onclick = () => {
+    if (session && !DEMO) api("/sessions/end", { session });     // really ends it on the server too
     session = ""; store.set("");
     if (DEMO) { $("code").value = ""; $("codebox").hidden = true; $("stepEmail").hidden = false; say($("msg1"), ""); }
     show();

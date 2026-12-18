@@ -87,3 +87,9 @@
 .fp-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .fp-pay { justify-content: center; }
 @media (max-width: 600px) { .pv-tools { left: 8px; right: 8px; bottom: 8px; width: auto; } }
+
+/* security card, passkey sign-in */
+.or-line { text-align: center; margin: 12px 0 8px; }
+.sec-card .dev:first-child { border-top: 0; }
+.sec-card .btn.small { margin-top: 8px; }
+#linkwarn { margin-top: 8px; font-weight: 600; }

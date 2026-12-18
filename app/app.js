@@ -211,7 +211,7 @@ const store = {
   set: (k, v) => localStorage.setItem(k, JSON.stringify(v)),
 };
 let S = { ...DEFAULTS, ...store.get("ct_settings", {}) };
-const DEV = { device: "pc", pc_url: "", pc_pin: "", phone_gpu: true, ...store.get("ct_device", {}) };
+const DEV = { device: "pc", pc_url: "", pc_pin: "", pc_token: "", pc_relay: "", phone_gpu: true, ...store.get("ct_device", {}) };
 // screen + editor view state: Simple (guided steps) or Advanced (every setting, one layer at a time)
 const UI = { mode: store.get("ct_ui", "simple"), step: "files", layer: "Clip", screen: "home" };
 const files = { main: null, webcam: null, caption_file: null, sfx_file: null };
@@ -365,13 +365,20 @@ function refreshVisibility() {
 function pcBase() { return (DEV.pc_url || "").replace(/\/+$/, ""); }
 const normCode = (c) => (c || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 
-// The PC's public address changes whenever its app restarts; it posts the new one to a private
-// ntfy.sh topic named after the pairing code, so we can find it again without re-pairing.
+// The PC's public address changes whenever its app restarts; it posts the new one to private ntfy.sh topics,
+// so we can find it again without re-pairing. A paired phone uses the topic the PC gave it; before that, a
+// one-way scramble of the pairing code (never the code itself, so ntfy.sh never sees anything that unlocks the PC).
+async function codeTopic(code) {
+  if (!crypto.subtle) return "";
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("cutless-phone|" + code));
+  return "cutless-" + [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 32);
+}
 async function lookupAddress() {
   const code = normCode(DEV.pc_pin);
-  if (!code) return false;
+  const topic = DEV.pc_relay || (code ? await codeTopic(code) : "");
+  if (!topic || !/^cutless-[a-f0-9]{32}$/.test(topic)) return false;
   try {
-    const r = await fetch(`https://ntfy.sh/cliptool-${code.toLowerCase()}/json?poll=1&since=all`);
+    const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`);
     const lines = (await r.text()).trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((m) => m.event === "message");
     const url = lines.length ? lines[lines.length - 1].message.trim() : "";
     if (url.startsWith("https://") && url !== DEV.pc_url) { DEV.pc_url = url; saveDev(); for (const k in uploads) delete uploads[k]; return true; }
@@ -384,13 +391,15 @@ async function api(path, opts = {}, retry = true) {
   if (!pcBase()) throw new Error(normCode(DEV.pc_pin) ? "Couldn't find your PC. Make sure Cutless is open on it (📱 Phone shows a green dot)." : "Not paired with a PC yet. Tap the device button at the top to pair.");
   let r;
   try {
-    r = await fetch(pcBase() + path, { ...opts, headers: { "x-pin": normCode(DEV.pc_pin), ...(opts.headers || {}) } });
+    const auth = DEV.pc_token ? { "x-phone-token": DEV.pc_token } : { "x-pin": normCode(DEV.pc_pin) };
+    r = await fetch(pcBase() + path, { ...opts, headers: { ...auth, ...(opts.headers || {}) } });
   } catch (e) {
     if (retry && (await lookupAddress())) return api(path, opts, false);
     throw new Error("Can't reach your PC. Make sure Cutless is open on it.");
   }
   if ((r.status === 502 || r.status === 530 || r.status === 404) && retry && path !== "/api/hello" && (await lookupAddress())) return api(path, opts, false);
   if (!r.ok) {
+    if (r.status === 401 && DEV.pc_token) { DEV.pc_token = ""; saveDev(); }
     let msg = r.status === 401 ? "This phone isn't paired with that PC. Scan the code again." : (r.status >= 500 ? "Can't reach your PC. Make sure Cutless is open on it." : `PC error ${r.status}`);
     try { const j = await r.json(); msg = j.error || j.detail || msg; } catch {}
     throw new Error(msg);
@@ -829,12 +838,24 @@ function showDeviceHelp() {
     ? "Your PC makes the video (best captions, fastest). Cutless must be open on the PC."
     : "Your phone makes the video, no PC needed. Slower, and captions use a smaller model.";
 }
-function toast(msg) { $("toast").textContent = msg; $("toast").hidden = false; setTimeout(() => ($("toast").hidden = true), 2500); }
+function toast(msg) { const live = $("sr_live"); if (live) { live.textContent = ""; setTimeout(() => (live.textContent = msg), 50); } $("toast").textContent = msg; $("toast").hidden = false; setTimeout(() => ($("toast").hidden = true), 2500); }
+
+// After pairing with the code, ask the PC for this phone's own token: the PC can then remove this phone by itself,
+// and the phone keeps working when the PC makes a new code for someone else.
+async function getPhoneToken() {
+  if (DEV.pc_token || !normCode(DEV.pc_pin)) return;
+  try {
+    const r = await api("/api/pair", { method: "POST", headers: { "content-type": "application/json" }, body: "{}" });
+    const j = await r.json();
+    if (j.token) { DEV.pc_token = j.token; if (/^cutless-[a-f0-9]{32}$/.test(j.relay || "")) DEV.pc_relay = j.relay; saveDev(); }
+  } catch {}       // an older Cutless on the PC: the code keeps working
+}
 
 async function checkPC() {
   const out = $("pc_state");
   out.className = "small muted"; out.textContent = "Connecting to your PC…";
   try {
+    await getPhoneToken();
     const info = await (await api("/api/info")).json();
     out.className = "small ok"; out.textContent = `✓ Connected to ${info.name}` + (info.pro ? " (Pro)" : "");
     Pro.setPcPro(info.pro); applyLimits();
@@ -848,6 +869,7 @@ async function checkPC() {
 }
 
 function pairWith(code, url) {
+  if (normCode(code) !== normCode(DEV.pc_pin)) { DEV.pc_token = ""; DEV.pc_relay = ""; }   // a new pairing starts fresh
   DEV.pc_pin = code; if (url) DEV.pc_url = url; DEV.device = "pc"; saveDev();
   for (const k in uploads) delete uploads[k];
 }
