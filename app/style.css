@@ -260,3 +260,5 @@ body[data-screen=chop] .chop-foot { bottom: calc(var(--tabh) + env(safe-area-ins
 /* WCAG 2.5.8: every tap target at least 24 x 24 px */
 button, .chip, .iconbtn, label.chip, .seg button, .chips button { min-height: 24px; min-width: 24px; }
 #where:empty { display: none; }
+/* ™ after the Cutless name in the header */
+header .brand .tm { font-size: .45em; font-weight: 700; margin-left: 1px; vertical-align: super; line-height: 0; }

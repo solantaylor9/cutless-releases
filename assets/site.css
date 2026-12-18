@@ -239,3 +239,5 @@ footer { margin-top: 10px; }
 /* Pause animations (nav button) or the system reduce-motion setting: stop every looping CSS animation */
 :root.still *, :root.still *::before, :root.still *::after { animation-play-state: paused !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; }
 :root.still { scroll-behavior: auto; }
+/* ™ after the Cutless name in the header logo */
+.brand .tm { font-size: .45em; font-weight: 700; margin-left: -8px; align-self: flex-start; margin-top: 4px; line-height: 1; }
