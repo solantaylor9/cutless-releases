@@ -201,17 +201,25 @@
         });
         pill(g, "Aa  Bold pop", 24, 22, 26, "rgba(23,22,26,.75)", "#fff");
       },
-      "chopping-block"(g) { // a long video cut into parts
+      "chopping-block"(g) { // a long stream as a filmstrip, cut into three parts that become three shorts
         g.fillStyle = "#1b1a20"; g.fillRect(0, 0, W, H);
-        const full = bg("podcast", 4, 1200, 360), y = 70, h = 84, x0 = 32, w = W - 64;
-        g.save(); rr(g, x0, y, w, h, 12); g.clip(); g.drawImage(full, 0, 0, 1200, 360, x0, y, w, h * 1.0); g.restore();
-        g.font = `800 24px ${F}`; g.fillStyle = "#fff"; g.textBaseline = "alphabetic"; g.fillText("Full stream · 2:14:08", x0, y - 18);
-        [1, 2].forEach((k) => { const cx = x0 + w * k / 3; g.strokeStyle = CORAL; g.lineWidth = 4; g.setLineDash([8, 7]); g.beginPath(); g.moveTo(cx, y - 8); g.lineTo(cx, y + h + 8); g.stroke(); g.setLineDash([]);
-          g.fillStyle = CORAL; g.beginPath(); g.arc(cx, y - 8, 15, 0, 7); g.fill(); g.fillStyle = INK; g.font = `800 17px ${F}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("✂", cx, y - 7); g.textAlign = "left"; });
-        const pw = (w - 2 * 22) / 3;
-        for (let k = 0; k < 3; k++) { const px = x0 + k * (pw + 22), py = 200;
-          g.save(); rr(g, px, py, pw, 118, 12); g.clip(); g.drawImage(full, k * 400, 0, 400, 360, px, py, pw, 118 * 1.0); g.fillStyle = "rgba(10,10,14,.25)"; g.fillRect(px, py, pw, 118); g.restore();
-          pill(g, `Part ${k + 1}`, px + 10, py + 10, 22, CREAM, INK, 11); }
+        const x0 = 32, w = W - 64, y = 58, h = 64, n = 9, fw = (w - (n - 1) * 4) / n;
+        g.font = `800 22px ${F}`; g.fillStyle = "#fff"; g.textBaseline = "alphabetic"; g.fillText("Full stream", x0, y - 14);
+        g.fillStyle = "#a3a3ae"; g.font = `700 20px ${F}`; g.textAlign = "right"; g.fillText("2:14:08", x0 + w, y - 14); g.textAlign = "left";
+        for (let i = 0; i < n; i++) { const fx = x0 + i * (fw + 4), fr = bg("podcast", 2 + i * 1.3, 320, 180), cw = 180 * fw / h;
+          g.save(); rr(g, fx, y, fw, h, 6); g.clip(); g.drawImage(fr, (320 - cw) / 2, 0, cw, 180, fx, y, fw, h); g.restore(); }
+        const cuts = [x0 + w / 3, x0 + w * 2 / 3];
+        cuts.forEach((cx) => { g.strokeStyle = CORAL; g.lineWidth = 4; g.setLineDash([7, 6]); g.beginPath(); g.moveTo(cx, y - 4); g.lineTo(cx, y + h + 6); g.stroke(); g.setLineDash([]);
+          g.fillStyle = CORAL; g.beginPath(); g.arc(cx, y + h + 6, 16, 0, 7); g.fill(); g.fillStyle = INK; g.font = `800 18px ${F}`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("✂", cx, y + h + 7); g.textAlign = "left"; });
+        const ch = 176, cw = ch * 9 / 16, gap = 44, tot = cw * 3 + gap * 2, cy = 156; let cx = (W - tot) / 2;
+        ["44:42", "44:43", "44:43"].forEach((len, k) => { const fr = bg("podcast", 3 + k * 4, 640, 360), sw = 360 * 9 / 16;
+          g.strokeStyle = "rgba(255,90,78,.5)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x0 + w * (k + .5) / 3, y + h + 4); g.lineTo(cx + cw / 2, cy - 2); g.stroke();
+          g.save(); rr(g, cx, cy, cw, ch, 12); g.clip(); g.drawImage(fr, (640 - sw) / 2, 0, sw, 360, cx, cy, cw, ch);
+          const sh = g.createLinearGradient(0, cy + ch * .55, 0, cy + ch); sh.addColorStop(0, "rgba(0,0,0,0)"); sh.addColorStop(1, "rgba(0,0,0,.7)"); g.fillStyle = sh; g.fillRect(cx, cy, cw, ch); g.restore();
+          g.strokeStyle = "rgba(255,255,255,.3)"; g.lineWidth = 2; rr(g, cx, cy, cw, ch, 12); g.stroke();
+          g.font = `800 19px ${F}`; const pw = g.measureText(`Part ${k + 1}`).width + 22; pill(g, `Part ${k + 1}`, cx + (cw - pw) / 2, cy + 8, 19, k === 0 ? CORAL : CREAM, INK, 11);
+          g.fillStyle = "#fff"; g.font = `800 17px ${F}`; g.textAlign = "center"; g.textBaseline = "alphabetic"; g.fillText(len, cx + cw / 2, cy + ch - 12); g.textAlign = "left";
+          cx += cw + gap; });
       },
       transitions(g) { // one shot sliding into the next, mid-wipe
         const a = bg("sunset", 5), b = bg("mountains", 3), cut = W * .56;
