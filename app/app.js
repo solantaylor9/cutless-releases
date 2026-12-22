@@ -381,7 +381,9 @@ async function lookupAddress() {
     const r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=all`);
     const lines = (await r.text()).trim().split("\n").filter(Boolean).map((l) => JSON.parse(l)).filter((m) => m.event === "message");
     const url = lines.length ? lines[lines.length - 1].message.trim() : "";
-    if (url.startsWith("https://") && url !== DEV.pc_url) { DEV.pc_url = url; saveDev(); for (const k in uploads) delete uploads[k]; return true; }
+    // only a Cloudflare tunnel address is accepted from the relay: a message planted there can't point the phone
+    // (and its sign-in token and videos) at someone else's server
+    if (/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(url) && url !== DEV.pc_url) { DEV.pc_url = url; saveDev(); for (const k in uploads) delete uploads[k]; return true; }
   } catch {}
   return false;
 }
