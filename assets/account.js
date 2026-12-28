@@ -5,7 +5,7 @@
   const LICENSE_API = "https://cutless-license.cutless.workers.dev";              // the license server (move to e.g. https://api.cutlesseditor.com later)
   const PADDLE_CLIENT_TOKEN = "test_0dcfbc423ca19c1289780a8773c";    // Paddle > Developer tools > Authentication > client-side token
   const PADDLE_ENV = "sandbox";        // "sandbox" while testing, "production" when live
-  const TURNSTILE_SITE_KEY = "";       // Cloudflare > Turnstile > your widget > site key (blank = no bot check yet)
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAHFC77FS4iiVVCfu";   // Cloudflare > Turnstile > your widget > site key (public; blank = no bot check)
   // ----------------------------------------------
 
   const $ = (id) => document.getElementById(id);
@@ -34,10 +34,14 @@
   let human = null;
   if (PREVIEW) $("demoTag").hidden = false;
 
-  if (TURNSTILE_SITE_KEY) {
+  // Real sign-in only: the key works on cutlesseditor.com and nowhere else, so previews skip the check
+  const HUMAN_CHECK = !!TURNSTILE_SITE_KEY && !PREVIEW;
+  let mustTick = false;
+  if (HUMAN_CHECK) {
     const s = document.createElement("script");
     s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    s.onload = () => { human = turnstile.render("#human", { sitekey: TURNSTILE_SITE_KEY, appearance: "interaction-only" }); };
+    s.onload = () => { human = turnstile.render("#human", { sitekey: TURNSTILE_SITE_KEY, appearance: "interaction-only",
+      "before-interactive-callback": () => { mustTick = true; }, "after-interactive-callback": () => { mustTick = false; } }); };
     document.head.append(s);
   }
   if (linkCode) $("lead").textContent = "Sign in with the email you bought Pro with to connect your computer.";
@@ -297,13 +301,26 @@
     resendTimer = setInterval(tick, 250);
     tick();
   }
+  // Most people pass on their own within a second or two, so wait for that instead of making them press again
+  async function humanToken() {
+    for (let i = 0; i < 40 && !mustTick; i++) {
+      const token = human !== null && turnstile.getResponse(human);
+      if (token) return token;
+      await new Promise((r) => setTimeout(r, 250));
+    }
+    return human !== null ? turnstile.getResponse(human) || "" : "";
+  }
   async function sendCode() {
     const again = $("stepEmail").hidden;
-    const token = TURNSTILE_SITE_KEY && window.turnstile ? turnstile.getResponse(human) : "";
-    if (TURNSTILE_SITE_KEY && !token) return say($("msg1"), "Still checking that you're human. If a box shows up here, complete it, then try again.", "bad");
     $("send").disabled = $("resend").disabled = true;
+    const token = HUMAN_CHECK ? await humanToken() : "";
+    if (HUMAN_CHECK && !token) {
+      $("send").disabled = $("resend").disabled = false;
+      return say($("msg1"), mustTick ? "Tick the box to show you're human, then try again."
+        : "The \"I'm human\" check didn't load. Reload the page, and turn off any ad blocker here if it keeps happening.", "bad");
+    }
     const r = await api("/auth/start", { email: $("email").value, turnstile: token });
-    if (TURNSTILE_SITE_KEY && window.turnstile) turnstile.reset(human);
+    if (HUMAN_CHECK) turnstile.reset(human);
     $("send").disabled = $("resend").disabled = false;
     if (r.error && !r.wait) return say($("msg1"), r.error, "bad");
     // r.wait with an error: a code went out moments ago (say the page was reloaded), so let them type that one
