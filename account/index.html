@@ -18,9 +18,9 @@
 <link rel="preload" href="../assets/fonts/PlusJakartaSans.ttf" as="font" type="font/ttf" crossorigin>
 <script>try{history.scrollRestoration="manual"}catch(e){}</script>
 <script>try{var t=localStorage.getItem("cutless_theme");if(t==="dark"||(!t&&matchMedia("(prefers-color-scheme: dark)").matches)){document.documentElement.classList.add("dark");document.querySelector('meta[name="theme-color"]').content="#141416"}}catch(e){}</script>
-<link rel="stylesheet" href="../assets/site.css?v=21"><link rel="stylesheet" href="../assets/account.css?v=21">
+<link rel="stylesheet" href="../assets/site.css?v=21"><link rel="stylesheet" href="../assets/account.css?v=22">
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js" defer></script>
-<script src="../assets/site.js?v=21" defer></script><script src="../assets/account.js?v=21" defer></script>
+<script src="../assets/site.js?v=21" defer></script><script src="../assets/account.js?v=22" defer></script>
 </head>
 <body class="page-account">
 <a class="skip" href="#main">Skip to content</a>
@@ -68,15 +68,16 @@
       <div id="stepEmail">
         <label for="email">Email</label>
         <input id="email" type="email" autocomplete="email" placeholder="you@email.com">
-        <div id="human" class="human"></div>
         <button class="btn main block" id="send">Email me a code</button>
       </div>
       <div id="codebox" hidden>
         <label for="code">6-digit code</label>
         <input id="code" class="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••">
         <button class="btn main block" id="verify">Sign in</button>
+        <p class="muted small nocode"><b>Didn't get it?</b> Check your spam folder, or send a new one. Only the newest code works.</p>
         <div class="row"><button class="linkish" id="resend">Send a new code</button><button class="linkish" id="changeEmail">Use a different email</button></div>
       </div>
+      <div id="human" class="human"></div>
       <div id="pkBox" hidden>
         <div class="or-line muted small">or</div>
         <button class="btn block" id="pkSignin">Sign in with a passkey</button>

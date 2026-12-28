@@ -8,9 +8,11 @@
   box-shadow: inset 0 0 0 1.5px var(--line); transition: box-shadow .2s; margin-bottom: 16px; }
 .acct input:focus { outline: 0; box-shadow: inset 0 0 0 2.5px var(--accent); }
 .acct input.code { font-size: 28px; letter-spacing: .5em; text-align: center; font-weight: 800; font-variant-numeric: tabular-nums; }
-.human:not(:empty) { margin-bottom: 14px; }
+.human:not(:empty) { margin-top: 14px; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 12px; }
 .linkish { border: 0; background: none; color: var(--soft-text); font-weight: 700; cursor: pointer; padding: 4px 0; font-size: 15px; }
+.linkish:disabled { color: var(--muted); cursor: default; font-variant-numeric: tabular-nums; }
+.nocode { margin: 14px 0 0; }
 .linkish + .linkish { margin-left: auto; }
 .msg { min-height: 1.5em; margin-top: 12px; font-size: 15px; font-weight: 600; }
 .msg.bad { color: var(--bad); } .msg.ok { color: var(--good); }

@@ -37,7 +37,7 @@
   if (TURNSTILE_SITE_KEY) {
     const s = document.createElement("script");
     s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
-    s.onload = () => { human = turnstile.render("#human", { sitekey: TURNSTILE_SITE_KEY }); };
+    s.onload = () => { human = turnstile.render("#human", { sitekey: TURNSTILE_SITE_KEY, appearance: "interaction-only" }); };
     document.head.append(s);
   }
   if (linkCode) $("lead").textContent = "Sign in with the email you bought Pro with to connect your computer.";
@@ -60,7 +60,7 @@
   async function api(path, body) {
     if (DEMO) {
       await new Promise((r) => setTimeout(r, 500));
-      if (path === "/auth/start") { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((body.email || "").trim())) return { error: "Please type a real email address." }; return { ok: true, dev_code: "123456" }; }
+      if (path === "/auth/start") { if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test((body.email || "").trim())) return { error: "Please type a real email address." }; return { ok: true, wait: 50, dev_code: "123456" }; }
       if (path === "/auth/verify") { if ((body.code || "").replace(/\D/g, "") !== "123456") return { error: "That code isn't right. In this preview the code is 123456." };
         SAMPLE.email = body.email.trim(); Object.assign(SAMPLE, STATES.free); return { session: "demo", account: SAMPLE }; }
       if (path === "/checkout") return { transaction_id: "preview" };
@@ -283,16 +283,35 @@
     showSecurity();
   }
 
+  // The resend button counts down until the server will send another one to this address
+  let resendTimer = 0;
+  function resendIn(seconds) {
+    clearInterval(resendTimer);
+    const end = Date.now() + seconds * 1000;
+    const tick = () => {
+      const left = Math.ceil((end - Date.now()) / 1000);
+      $("resend").disabled = left > 0;
+      $("resend").textContent = left > 0 ? `Resend in 0:${String(left).padStart(2, "0")}` : "Send a new code";
+      if (left <= 0) clearInterval(resendTimer);
+    };
+    resendTimer = setInterval(tick, 250);
+    tick();
+  }
   async function sendCode() {
-    $("send").disabled = $("resend").disabled = true;
+    const again = $("stepEmail").hidden;
     const token = TURNSTILE_SITE_KEY && window.turnstile ? turnstile.getResponse(human) : "";
-    if (TURNSTILE_SITE_KEY && !token) { $("send").disabled = $("resend").disabled = false; return say($("msg1"), "Please complete the \"I'm human\" check first.", "bad"); }
+    if (TURNSTILE_SITE_KEY && !token) return say($("msg1"), "Still checking that you're human. If a box shows up here, complete it, then try again.", "bad");
+    $("send").disabled = $("resend").disabled = true;
     const r = await api("/auth/start", { email: $("email").value, turnstile: token });
     if (TURNSTILE_SITE_KEY && window.turnstile) turnstile.reset(human);
     $("send").disabled = $("resend").disabled = false;
-    if (r.error) return say($("msg1"), r.error, "bad");
+    if (r.error && !r.wait) return say($("msg1"), r.error, "bad");
+    // r.wait with an error: a code went out moments ago (say the page was reloaded), so let them type that one
     $("codebox").hidden = false; $("stepEmail").hidden = true;
-    say($("msg1"), "We sent a code to " + $("email").value.trim() + ". Check your inbox (and spam)." + (r.dev_code ? " Test code: " + r.dev_code : ""), "ok");
+    resendIn(r.wait || 50);
+    if (r.error) say($("msg1"), r.error);
+    else say($("msg1"), `We sent a ${again ? "new " : ""}code to ${$("email").value.trim()}.` + (r.dev_code ? " Test code: " + r.dev_code : ""), "ok");
+    if (!r.error) $("code").value = "";
     $("code").focus();
   }
   $("send").onclick = sendCode;
