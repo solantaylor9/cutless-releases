@@ -18,7 +18,8 @@
   const REAL_HOST = /(^|\.)solantaylor9\.github\.io$|(^|\.)cutlesseditor\.com$/.test(location.hostname);
   const PREVIEW = !LICENSE_API || !REAL_HOST || params.has("demo");
   // Before launch (SITE.launched false), the live site shows "Accounts open at launch" instead of sign-in.
-  if (!SITE.launched && REAL_HOST && !params.has("demo")) {
+  // /account/?early opens the real sign-in anyway, to test it before launch. It isn't linked anywhere.
+  if (!SITE.launched && REAL_HOST && !params.has("demo") && !params.has("early")) {
     $("signinCard").hidden = true; $("soonCard").hidden = false;
     $("lead").textContent = "Your Cutless account lives here. It opens on launch day.";
     return;
